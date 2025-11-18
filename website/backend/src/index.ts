@@ -1,0 +1,69 @@
+import express, { Application, Request, Response } from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import dotenv from 'dotenv';
+import pool from './config/database';
+
+// Import routes
+import authRoutes from './routes/auth.routes';
+import projectsRoutes from './routes/projects.routes';
+import submissionsRoutes from './routes/submissions.routes';
+import usersRoutes from './routes/users.routes';
+import adminRoutes from './routes/admin.routes';
+
+dotenv.config();
+
+const app: Application = express();
+const PORT = process.env.PORT || 3001;
+
+// Middleware
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  credentials: true,
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+// Health check
+app.get('/health', (req: Request, res: Response) => {
+  res.json({ status: 'ok', message: '42 Pool Platform API is running' });
+});
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/projects', projectsRoutes);
+app.use('/api/submissions', submissionsRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/admin', adminRoutes);
+
+// 404 handler
+app.use((req: Request, res: Response) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+// Error handler
+app.use((err: Error, req: Request, res: Response, next: any) => {
+  console.error('Error:', err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+// Start server
+app.listen(PORT, async () => {
+  try {
+    // Test database connection
+    await pool.query('SELECT NOW()');
+    console.log(`🚀 Server is running on http://localhost:${PORT}`);
+    console.log(`📊 Database connected successfully`);
+  } catch (error) {
+    console.error('❌ Failed to connect to database:', error);
+    process.exit(1);
+  }
+});
+
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+  console.log('SIGTERM received, closing server...');
+  await pool.end();
+  process.exit(0);
+});
