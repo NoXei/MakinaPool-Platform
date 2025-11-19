@@ -16,9 +16,9 @@ export const UserProfile = ({ name, avatar, stars, role = "pooler" }: UserProfil
     .toUpperCase();
 
   const roleColors = {
-    pooler: "text-foreground",
-    master: "text-secondary",
-    admin: "text-primary",
+    pooler: "text-black dark:text-white",
+    master: "text-black dark:text-white",
+    admin: "text-black dark:text-white",
   };
 
   return (

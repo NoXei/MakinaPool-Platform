@@ -109,11 +109,11 @@ const Project = () => {
           </Button>
         );
       case "rejected":
-        // Check if 12 hours have passed since rejection
+        // Check if 1 minute has passed since rejection
         const rejectionTime = project.validation_date ? new Date(project.validation_date).getTime() : 0;
         const currentTime = Date.now();
-        const hoursSinceRejection = (currentTime - rejectionTime) / (1000 * 60 * 60);
-        const canRetry = hoursSinceRejection >= 12;
+        const minutesSinceRejection = (currentTime - rejectionTime) / (1000 * 60);
+        const canRetry = minutesSinceRejection >= 1;
         
         if (canRetry) {
           return (
@@ -138,11 +138,11 @@ const Project = () => {
             </Button>
           );
         } else {
-          const hoursRemaining = Math.ceil(12 - hoursSinceRejection);
+          const secondsRemaining = Math.ceil((1 - minutesSinceRejection) * 60);
           return (
             <Button disabled className="w-full" size="lg" variant="destructive">
               <XCircle className="w-4 h-4 mr-2" />
-              Retry in {hoursRemaining}h
+              Retry in {secondsRemaining}s
             </Button>
           );
         }

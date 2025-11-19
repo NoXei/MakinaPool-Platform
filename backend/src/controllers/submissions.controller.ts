@@ -21,16 +21,16 @@ export class SubmissionsController {
       if (existingSubmission.rows.length > 0) {
         const submission = existingSubmission.rows[0];
         
-        // If rejected, check if 12 hours have passed
+        // If rejected, check if 1 minute has passed
         if (submission.status === 'rejected') {
           const rejectionTime = new Date(submission.validation_date);
           const currentTime = new Date();
-          const hoursSinceRejection = (currentTime.getTime() - rejectionTime.getTime()) / (1000 * 60 * 60);
+          const minutesSinceRejection = (currentTime.getTime() - rejectionTime.getTime()) / (1000 * 60);
           
-          if (hoursSinceRejection < 12) {
-            const hoursRemaining = Math.ceil(12 - hoursSinceRejection);
+          if (minutesSinceRejection < 1) {
+            const secondsRemaining = Math.ceil((1 - minutesSinceRejection) * 60);
             res.status(400).json({ 
-              error: `Cannot resubmit yet. Please wait ${hoursRemaining} more hour(s).` 
+              error: `Cannot resubmit yet. Please wait ${secondsRemaining} more second(s).` 
             });
             return;
           }

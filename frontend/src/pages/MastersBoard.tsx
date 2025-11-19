@@ -7,9 +7,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 
 const MastersBoard = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<Record<string, string>>({});
@@ -78,10 +80,18 @@ const MastersBoard = () => {
                 {loading ? 'Loading...' : `${submissions.length} pending validation${submissions.length !== 1 ? 's' : ''}`}
               </p>
             </div>
-            <Button variant="ghost" onClick={() => navigate("/home")}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Button>
+            <div className="flex gap-2">
+              {user?.role === 'admin' && (
+                <Button variant="ghost" onClick={() => navigate("/admin")}>
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to Dashboard
+                </Button>
+              )}
+              <Button variant="ghost" onClick={() => navigate("/home")}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Home
+              </Button>
+            </div>
           </div>
         </div>
       </header>

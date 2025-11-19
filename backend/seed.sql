@@ -5,280 +5,126 @@
 -- If you don't have an admin yet, this will be NULL
 
 INSERT INTO projects (title, description, subject_markdown, star_reward) VALUES
-('Libft', 'Your first C library - fundamental functions implementation', 
-'# Libft - Your First C Library
+('Print-a-Bot', 'Beyond the virtual: From code to component - 3D printing and robotics', 
+'# Print-a-Bot
 
-## Overview
-This project is about creating your own library of fundamental C functions that you will use throughout your curriculum.
+## Preamble
+
+The digital world is one of pure logic. The physical world is one of constraints, tolerances, and imperfections. This project serves as the bridge between them.
+
+You have learned to instruct a machine with code. Now, you will instruct a machine to create a physical object. This is not a project about creating a beautiful model; it is a project about precision, function, and **Design for Manufacturing (DfM)**.
+
+You will move from downloading a test file to designing, slicing, and printing a functional component for a robotics project. Your goal is not just to print, but to print *correctly*, so that your part fits a real-world object.
+
+## General Instructions
+
+- This project must be done individually.
+- You must use an FDM (Fused Deposition Modeling) printer.
+- The mandatory material for this project is **PLA** or **PETG**.
+- You must use **Cura** or **PrusaSlicer** as your slicing software.
+- Using a pre-made 3D model (e.g., from Thingiverse, Printables) for the final mandatory part is strictly forbidden. The design must be your own.
+- You must turn in a git repository containing all required files.
+- Failure to adhere to these rules will result in a grade of 0.
 
 ## Mandatory Part
 
-### Part 1 - Libc functions
-Implement the following functions with the same prototypes and behaviors as their libc counterparts:
-- `ft_isalpha` - Check if character is alphabetic
-- `ft_isdigit` - Check if character is digit
-- `ft_isalnum` - Check if character is alphanumeric
-- `ft_isascii` - Check if character is ASCII
-- `ft_isprint` - Check if character is printable
-- `ft_strlen` - Calculate string length
-- `ft_memset` - Fill memory with constant byte
-- `ft_bzero` - Zero out memory
-- `ft_memcpy` - Copy memory area
-- `ft_memmove` - Copy memory area (handles overlap)
+This project is divided into three exercises. Each must be completed perfectly to proceed to the next.
 
-### Part 2 - Additional functions
-- `ft_substr` - Extract substring from string
-- `ft_strjoin` - Concatenate two strings
-- `ft_strtrim` - Trim characters from beginning and end
-- `ft_split` - Split string by delimiter
-- `ft_itoa` - Convert integer to string
-- `ft_strmapi` - Apply function to each character
-- `ft_striteri` - Apply function to each character with index
-- `ft_putchar_fd` - Output character to file descriptor
-- `ft_putstr_fd` - Output string to file descriptor
-- `ft_putendl_fd` - Output string with newline to file descriptor
-- `ft_putnbr_fd` - Output integer to file descriptor
+### Exercise 00: The Calibrator
 
-## Requirements
-- Makefile with rules: `all`, `clean`, `fclean`, `re`
-- Compile with `-Wall -Wextra -Werror`
-- No memory leaks
-- Header file: `libft.h`
+**Goal:** Achieve dimensional accuracy.
+
+**Task:**
+1. Download a standard **20mm XYZ Calibration Cube**.
+2. Slice and print the cube.
+3. Using digital calipers, measure the X, Y, and Z dimensions.
+4. **Your goal:** All dimensions must be within ±0.2mm of 20.00mm.
+
+**To Turn In:**
+- A folder named `ex00/`
+- The `.stl` file used.
+- The final `.gcode` file used to print the accurate cube.
+
+### Exercise 01: The Slicer
+
+**Goal:** Demonstrate control over the "compiler" (slicer).
+
+**Task:**
+1. Take the same `calibration_cube.stl` from Exercise 00.
+2. You must create three distinct slicing profiles and generate G-code for each.
+
+**Profile 1: "Draft"**
+- Layer Height: 0.28mm or higher
+- Infill: 10% (Grid or Lines)
+- Walls: 2
+
+**Profile 2: "Structural"**
+- Layer Height: 0.20mm
+- Infill: 40% (Gyroid or Cubic)
+- Walls: 4
+
+**Profile 3: "Support Test"**
+- Find a model specifically for testing supports (e.g., an "Overhang Test").
+- Slice it with "tree" or "organic" supports enabled.
+
+**To Turn In:**
+- A folder named `ex01/`
+- Sub-folders `draft/`, `structural/`, and `support_test/`.
+- Each folder must contain the `.gcode` file and a screenshot of the slicer settings used.
+
+### Exercise 02: The Component
+
+**Goal:** Design and print a functional robotic component.
+
+**Component:** A mount for an **HC-SR04 Ultrasonic Sensor**.
+
+**Task:**
+1. Obtain an HC-SR04 sensor and digital calipers.
+2. Measure the sensor''s body, the two "eyes" (transducer and receiver), and the 4-pin header. Pay special attention to the diameter of the "eyes" and the distance between them.
+3. Using a design software of your choice, design a mount.
+
+**Design Constraints:**
+- The sensor must be held securely *only* by the "eyes" (a friction fit).
+- The 4-pin header on the back must be fully accessible.
+- You must account for **tolerance**. A 4mm peg does not fit in a 4.00mm hole. You must design your holes appropriately (e.g., 4.2mm).
+
+4. Slice the part (use your "Structural" profile as a base) and print it.
+5. **Test:** The sensor must fit snugly without glue. If it fails, *iterate your design*, not your slicer settings (e.g., do not use "horizontal expansion").
+
+**To Turn In:**
+- A folder named `ex02/`
+- Your CAD files (e.g., `.f3d`, `.step`)
+- The final, printable `.stl` and `.gcode` files.
+- A `README.md` detailing your design choices, specifically the tolerances you used for the sensor "eyes".
+- A photo named `assembly.jpg` showing the sensor successfully fitted into your printed part.
 
 ## Bonus Part
-Implement linked list functions:
-- `ft_lstnew` - Create new list element
-- `ft_lstadd_front` - Add element at beginning
-- `ft_lstsize` - Count list elements
-- `ft_lstlast` - Return last element
-- `ft_lstadd_back` - Add element at end
-- `ft_lstdelone` - Delete element
-- `ft_lstclear` - Delete and free list
-- `ft_lstiter` - Iterate through list
-- `ft_lstmap` - Apply function and create new list
 
-Good luck! 🚀', 3),
+### Bonus 00: Motor Mount
+- Design and print a functional mount for a standard **SG90 micro-servo** *or* a **NEMA 17 stepper motor**.
+- This is more complex than the sensor mount as it must be dimensionally accurate to fit the motor, and robust enough to handle potential torque and vibration.
+- **To Turn In:** A new folder `bonus00/` with all CAD, `.stl`, `.gcode`, and photo proof of the motor fitted in the mount.
 
-('ft_printf', 'Recode the printf function from libc', 
-'# ft_printf
+### Bonus 01: The Assembly
+- **(Requires Bonus 00)**
+- Design and print an adapter that connects your Exercise 02 sensor mount to the motor from Bonus 00.
+- The goal is to create a functional 1-axis "pan" or "tilt" mechanism for the sensor.
+- You will need to precisely measure the servo horn (if using an SG90) or the motor''s mounting pattern.
+- **To Turn In:** A new folder `bonus01/` with all CAD/STL/G-code files for the *adapter part* and a photo (`full_assembly.jpg`) showing the sensor, adapter, and motor assembled.
 
-## Description
-Recode the `printf()` function from libc. This will be a great exercise to learn about variadic functions in C.
+### Bonus 02: Captive Hardware
+- Design and print a test piece that includes a **captive nut** pocket.
+- The design must allow an M3 nut to be inserted (either from the side or pressed in) and prevent it from spinning when a bolt is tightened.
+- This demonstrates an essential skill for creating robust, assemblable robotic parts without using glue.
+- **To Turn In:** A new folder `bonus02/` with the CAD/STL/G-code files and a photo or video showing a bolt successfully tightening into the captive nut.
 
-## Mandatory Part
-Implement `ft_printf()` with the following conversions:
-- `%c` - Print a single character
-- `%s` - Print a string
-- `%p` - Print pointer in hexadecimal format
-- `%d` - Print decimal (base 10) number
-- `%i` - Print integer in base 10
-- `%u` - Print unsigned decimal number
-- `%x` - Print hexadecimal (base 16) lowercase
-- `%X` - Print hexadecimal (base 16) uppercase
-- `%%` - Print percent sign
+## Submission and Peer-Evaluation
 
-## Requirements
-- Implement the variadic function using `<stdarg.h>`
-- Do not implement buffer management
-- Use write() for output
-- Makefile with rules: `all`, `clean`, `fclean`, `re`
-- Cannot use `printf()` or any similar function
-
-## Testing
-Make sure to test:
-- NULL strings
-- NULL pointers
-- Maximum/minimum int values
-- Multiple conversions in one call
-- Return value matches original printf
-
-Your function should return the total number of characters printed.', 5),
-
-('get_next_line', 'Function that returns a line read from a file descriptor', 
-'# get_next_line
-
-## Description
-Write a function that returns a line ending with a newline, read from a file descriptor.
-
-## Function Prototype
-```c
-char *get_next_line(int fd);
-```
-
-## Requirements
-- Reading from a file descriptor returns the line including the `\n`
-- Repeated calls read the file line by line
-- Return NULL when there is nothing else to read or an error occurs
-- Must work with both files and standard input
-- The returned line includes the terminating `\n` except for EOF without `\n`
-- Header file: `get_next_line.h`
-- Compile with `-D BUFFER_SIZE=xx` flag
-
-## Files
-- `get_next_line.c`
-- `get_next_line_utils.c`
-- `get_next_line.h`
-
-## Compilation
-```bash
-gcc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c
-```
-
-## Bonus Part
-- Use only one static variable
-- Manage multiple file descriptors simultaneously
-
-## Tips
-- Think about what happens when BUFFER_SIZE is very large or very small
-- Handle edge cases: empty files, no newline at EOF, etc.
-- Test with different BUFFER_SIZE values', 4),
-
-('Born2beroot', 'System administration and virtualization basics', 
-'# Born2beroot
-
-## Description
-This project aims to introduce you to the wonderful world of virtualization and system administration.
-
-## Mandatory Part
-Create a virtual machine with the following:
-
-### Setup
-- Use VirtualBox (or UTM if VirtualBox is unavailable)
-- Debian (latest stable) or Rocky Linux
-- Encrypted partitions using LVM
-- SSH service on port 4242 only
-- UFW firewall (or firewalld for Rocky)
-- Hostname: your_login42
-- Strong password policy
-- Sudo with strict rules
-
-### Password Policy
-- Expire every 30 days
-- Minimum 2 days before modification
-- Warning 7 days before expiration
-- Minimum 10 characters
-- Uppercase, lowercase, and digit required
-- No more than 3 consecutive identical characters
-- Cannot contain username
-- At least 7 characters not in previous password (for non-root)
-
-### Sudo Configuration
-- Limited to 3 authentication attempts
-- Custom error message for wrong password
-- Log all sudo commands to `/var/log/sudo/`
-- TTY mode enabled
-- Restricted paths for security
-
-### Monitoring Script
-Create `monitoring.sh` that displays every 10 minutes:
-- OS architecture and kernel version
-- Physical and virtual processors
-- RAM usage
-- Disk usage
-- CPU load
-- Last boot date and time
-- LVM status
-- Active connections
-- Number of users
-- IPv4 and MAC address
-- Number of sudo commands executed
-
-## Defense
-Be prepared to:
-- Explain how your VM works
-- Explain the differences between apt and aptitude
-- Explain what SELinux or AppArmor is
-- Create a new user and assign to group
-- Explain password policy
-- Create and configure new partition
-- Explain how sudo works and show configuration', 2),
-
-('push_swap', 'Sorting algorithm project with two stacks', 
-'# push_swap
-
-## Description
-Sort data on a stack with a limited set of instructions, using the lowest possible number of actions.
-
-## The Game
-You have 2 stacks named `a` and `b`:
-- Stack `a` contains a random number of positive and/or negative integers
-- Stack `b` is empty
-- Goal: Sort stack `a` in ascending order
-
-## Available Operations
-- `sa` - Swap first 2 elements of stack a
-- `sb` - Swap first 2 elements of stack b
-- `ss` - sa and sb at the same time
-- `pa` - Push first element of b to a
-- `pb` - Push first element of a to b
-- `ra` - Rotate stack a (first element becomes last)
-- `rb` - Rotate stack b
-- `rr` - ra and rb at the same time
-- `rra` - Reverse rotate a (last becomes first)
-- `rrb` - Reverse rotate b
-- `rrr` - rra and rrb at the same time
-
-## Requirements
-- Program name: `push_swap`
-- Takes as argument integers to sort
-- Displays the instructions to sort the stack
-- Must handle errors (non-numeric, duplicates, etc.)
-
-## Grading
-Number of actions for sorting:
-- 3 numbers: max 3 actions
-- 5 numbers: max 12 actions
-- 100 numbers: max 700 actions (5 points), max 900 actions (4 points)
-- 500 numbers: max 5500 actions (5 points), max 7000 actions (4 points)
-
-## Bonus
-Create a checker program that:
-- Reads instructions from stdin
-- Executes them on the stack
-- Displays "OK" if sorted, "KO" if not
-- "Error" if instructions are invalid', 6),
-
-('so_long', 'Small 2D game using MiniLibX', 
-'# so_long
-
-## Description
-This project is a small 2D game where you will learn about textures, sprites, and basic gameplay elements using MiniLibX.
-
-## Game Rules
-- Player''s goal: Collect all collectibles and escape through exit
-- W/A/S/D keys to move
-- Display move count in terminal
-- 2D view (top-down or profile)
-- Must be playable
-
-## Map Requirements
-- Composed of 5 components:
-  - `0` - Empty space
-  - `1` - Wall
-  - `C` - Collectible
-  - `E` - Exit
-  - `P` - Player starting position
-- Map must be rectangular and surrounded by walls
-- Must have a valid path to complete
-- At least 1 exit, 1 collectible, 1 starting position
-- File extension: `.ber`
-
-## Mandatory Part
-- Use MiniLibX
-- Makefile with rules
-- Window management (minimize, close, etc.)
-- ESC closes window properly
-- Textures must be in XPM format
-- Display move count in terminal
-
-## Error Handling
-Program must exit cleanly on:
-- Invalid map (not rectangular, no valid path, etc.)
-- Memory allocation failures
-- Any other error
-
-## Bonus Ideas
-- Animated sprites
-- Display move count on screen
-- Add enemies (lose on contact)
-- Add more game mechanics', 4);
+- You will submit your work in a `git` repository.
+- During peer-evaluation, you will check:
+  - The presence of all required files.
+  - The `calibration.txt` for Exercise 00. Is the tolerance met?
+  - The screenshots for Exercise 01. Do they show the correct settings?
+  - The `README.md` for Exercise 02. Does it explain the tolerances?
+  - The `assembly.jpg`. Does the photo show a successful print and assembly? This is the final pass/fail test.
+  - You will attempt to load their `.stl` file into a slicer to ensure it is a valid, manifold 3D model.', 5);

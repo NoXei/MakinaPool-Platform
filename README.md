@@ -21,20 +21,7 @@ A modern, full-stack evaluation system for 42 school students. Built with React,
 
 ## 🛠 Tech Stack
 
-### Backend
-- **Runtime**: Node.js with TypeScript
-- **Framework**: Express.js
-- **Database**: PostgreSQL
-- **Authentication**: JWT + 42 OAuth 2.0
-- **ORM**: Native pg driver with SQL
-
-### Frontend
-- **Framework**: React 18 with Vite
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **UI Components**: shadcn/ui + Radix UI
-- **State Management**: TanStack Query
-- **Routing**: React Router v7
+**React 18** ⚛️ + **TypeScript** 📘 + **Vite** ⚡ + **Tailwind CSS** 🎨 + **shadcn/ui** 🧩 → **Node.js** 🟢 + **Express** 🚂 + **PostgreSQL** 🐘 + **JWT** 🔐 + **42 OAuth** 🎓
 
 ## 📁 Project Structure
 
