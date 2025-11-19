@@ -123,6 +123,7 @@ const Home = () => {
                     title={project.title}
                     status={project.user_status}
                     description={project.description}
+                    feedback={project.feedback}
                   />
                 ))}
               </div>

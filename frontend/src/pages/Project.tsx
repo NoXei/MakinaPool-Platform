@@ -2,11 +2,12 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/StatusBadge";
-import { ArrowLeft, Upload, CheckCircle, Loader2, XCircle } from "lucide-react";
+import { ArrowLeft, Upload, CheckCircle, Loader2, XCircle, MessageSquare } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api";
 import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const Project = () => {
   const { id } = useParams();
@@ -197,6 +198,15 @@ const Project = () => {
                             <span>⭐ {project.stars_earned}</span>
                           </div>
                         )}
+                        {project.feedback && (
+                          <Alert className="mt-2 bg-success/10 border-success/20">
+                            <MessageSquare className="h-4 w-4 text-success" />
+                            <AlertTitle className="text-success">Evaluator Feedback</AlertTitle>
+                            <AlertDescription className="text-success/90">
+                              {project.feedback}
+                            </AlertDescription>
+                          </Alert>
+                        )}
                       </>
                     )}
                     {project.user_status === "rejected" && project.validation_date && (
@@ -206,10 +216,13 @@ const Project = () => {
                           <span>{new Date(project.validation_date).toLocaleDateString()}</span>
                         </div>
                         {project.feedback && (
-                          <div className="mt-2 p-2 bg-destructive/10 rounded text-destructive">
-                            <span className="font-semibold">Feedback: </span>
-                            {project.feedback}
-                          </div>
+                          <Alert className="mt-2 bg-destructive/10 border-destructive/20">
+                            <MessageSquare className="h-4 w-4 text-destructive" />
+                            <AlertTitle className="text-destructive">Evaluator Feedback</AlertTitle>
+                            <AlertDescription className="text-destructive/90">
+                              {project.feedback}
+                            </AlertDescription>
+                          </Alert>
                         )}
                       </>
                     )}
