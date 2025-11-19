@@ -99,6 +99,26 @@ class ApiClient {
     return this.request(`/projects/${id}`);
   }
 
+  async createProject(projectData: any): Promise<any> {
+    return this.request('/projects', {
+      method: 'POST',
+      body: JSON.stringify(projectData),
+    });
+  }
+
+  async updateProject(id: string, projectData: any): Promise<any> {
+    return this.request(`/projects/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(projectData),
+    });
+  }
+
+  async deleteProject(id: string): Promise<any> {
+    return this.request(`/projects/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
   // Submissions endpoints
   async getSubmissions(): Promise<any> {
     return this.request('/submissions');
@@ -107,13 +127,39 @@ class ApiClient {
   async submitProject(projectId: string): Promise<any> {
     return this.request('/submissions', {
       method: 'POST',
-      body: JSON.stringify({ projectId }),
+      body: JSON.stringify({ project_id: projectId }),
+    });
+  }
+
+  async getMySubmissions(): Promise<any> {
+    return this.request('/submissions/my');
+  }
+
+  async getPendingSubmissions(): Promise<any> {
+    return this.request('/submissions/pending');
+  }
+
+  async validateSubmission(submissionId: string, starsEarned: number, feedback?: string): Promise<any> {
+    return this.request(`/submissions/${submissionId}/validate`, {
+      method: 'POST',
+      body: JSON.stringify({ stars_earned: starsEarned, feedback }),
+    });
+  }
+
+  async rejectSubmission(submissionId: string, feedback: string): Promise<any> {
+    return this.request(`/submissions/${submissionId}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ feedback }),
     });
   }
 
   // Admin endpoints
   async getUsers(): Promise<any> {
     return this.request('/admin/users');
+  }
+
+  async getAdminStats(): Promise<any> {
+    return this.request('/admin/stats');
   }
 
   async getWhitelist(): Promise<any> {
@@ -138,6 +184,17 @@ class ApiClient {
       method: 'PUT',
       body: JSON.stringify({ role }),
     });
+  }
+
+  async updateUserStars(userId: string, stars: number): Promise<any> {
+    return this.request(`/users/${userId}/stars`, {
+      method: 'PUT',
+      body: JSON.stringify({ stars }),
+    });
+  }
+
+  async getAllSubmissions(): Promise<any> {
+    return this.request('/submissions');
   }
 }
 

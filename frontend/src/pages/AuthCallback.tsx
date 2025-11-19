@@ -39,10 +39,14 @@ const AuthCallback = () => {
         localStorage.removeItem('oauth_state');
         
         // Refresh user data
-        await refreshUser();
+        const userData = await refreshUser();
         
-        // Redirect to home
-        navigate('/home');
+        // Redirect based on user role
+        if (userData?.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/home');
+        }
       } catch (err: any) {
         console.error('Authentication error:', err);
         setError(err.message || 'Authentication failed');

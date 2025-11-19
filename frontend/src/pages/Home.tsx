@@ -4,56 +4,39 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { LogOut, Settings, Users, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
-
-const mockProjects = [
-  {
-    id: "1",
-    title: "Libft",
-    status: "validated" as const,
-    description: "Your first C library",
-  },
-  {
-    id: "2",
-    title: "ft_printf",
-    status: "validated" as const,
-    description: "Recode printf function",
-  },
-  {
-    id: "3",
-    title: "get_next_line",
-    status: "submitted" as const,
-    description: "Reading a line from a file descriptor",
-  },
-  {
-    id: "4",
-    title: "Born2beroot",
-    status: "not_submitted" as const,
-    description: "System administration basics",
-  },
-  {
-    id: "5",
-    title: "so_long",
-    status: "not_submitted" as const,
-    description: "2D game with minilibX",
-  },
-  {
-    id: "6",
-    title: "push_swap",
-    status: "not_submitted" as const,
-    description: "Sorting algorithm project",
-  },
-];
+import { useEffect, useState } from "react";
+import { apiClient } from "@/lib/api";
+import { toast } from "sonner";
 
 const Home = () => {
   const navigate = useNavigate();
   const { user, isLoading, isAuthenticated, logout } = useAuth();
+  const [projects, setProjects] = useState<any[]>([]);
+  const [loadingProjects, setLoadingProjects] = useState(true);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       navigate("/");
     }
   }, [isLoading, isAuthenticated, navigate]);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const data = await apiClient.getProjects();
+        setProjects(data.projects);
+      } catch (error: any) {
+        console.error('Failed to fetch projects:', error);
+        toast.error('Failed to load projects');
+      } finally {
+        setLoadingProjects(false);
+      }
+    };
+
+    if (user) {
+      fetchProjects();
+    }
+  }, [user]);
 
   const handleLogout = () => {
     logout();
@@ -77,25 +60,25 @@ const Home = () => {
           <div className="flex justify-between items-center">
             <h1 className="text-2xl font-bold">42 Evaluation</h1>
             <div className="flex gap-2">
+              {userRole === "admin" && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate("/admin")}
+                >
+                  <Settings className="w-4 h-4 mr-2" />
+                  Admin
+                </Button>
+              )}
               {(userRole === "admin" || userRole === "master") && (
-                <>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => navigate("/admin")}
-                  >
-                    <Settings className="w-4 h-4 mr-2" />
-                    Admin
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => navigate("/masters")}
-                  >
-                    <Users className="w-4 h-4 mr-2" />
-                    Validations
-                  </Button>
-                </>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate("/masters")}
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Validations
+                </Button>
               )}
               <Button
                 variant="ghost"
@@ -123,11 +106,27 @@ const Home = () => {
 
           <section>
             <h2 className="text-3xl font-bold mb-6">My Projects</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {mockProjects.map((project) => (
-                <ProjectCard key={project.id} {...project} />
-              ))}
-            </div>
+            {loadingProjects ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin" />
+              </div>
+            ) : projects.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">
+                No projects available yet.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {projects.map((project) => (
+                  <ProjectCard 
+                    key={project.id} 
+                    id={project.id}
+                    title={project.title}
+                    status={project.user_status}
+                    description={project.description}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </main>

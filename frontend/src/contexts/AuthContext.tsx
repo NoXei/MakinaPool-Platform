@@ -8,7 +8,7 @@ interface AuthContextType {
   login: () => Promise<void>;
   loginLocal: (username: string, password: string) => Promise<void>;
   logout: () => void;
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<User | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -23,15 +23,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (!token) {
         setUser(null);
         setIsLoading(false);
-        return;
+        return null;
       }
 
       const { user: userData } = await apiClient.getCurrentUser();
       setUser(userData);
+      return userData;
     } catch (error) {
       console.error('Failed to fetch user:', error);
       apiClient.clearToken();
       setUser(null);
+      return null;
     } finally {
       setIsLoading(false);
     }

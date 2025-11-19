@@ -19,6 +19,41 @@ export class SubmissionsController {
       );
 
       if (existingSubmission.rows.length > 0) {
+        const submission = existingSubmission.rows[0];
+        
+        // If rejected, check if 12 hours have passed
+        if (submission.status === 'rejected') {
+          const rejectionTime = new Date(submission.validation_date);
+          const currentTime = new Date();
+          const hoursSinceRejection = (currentTime.getTime() - rejectionTime.getTime()) / (1000 * 60 * 60);
+          
+          if (hoursSinceRejection < 12) {
+            const hoursRemaining = Math.ceil(12 - hoursSinceRejection);
+            res.status(400).json({ 
+              error: `Cannot resubmit yet. Please wait ${hoursRemaining} more hour(s).` 
+            });
+            return;
+          }
+          
+          // Update existing rejected submission to resubmit
+          const result = await pool.query(
+            `UPDATE submissions 
+             SET status = 'submitted',
+                 submission_date = CURRENT_TIMESTAMP,
+                 validated_by = NULL,
+                 validation_date = NULL,
+                 stars_earned = 0,
+                 feedback = NULL
+             WHERE user_id = $1 AND project_id = $2
+             RETURNING *`,
+            [user_id, project_id]
+          );
+          
+          res.status(201).json({ submission: result.rows[0] });
+          return;
+        }
+        
+        // If already submitted or validated, return error
         res.status(400).json({ error: 'Project already submitted' });
         return;
       }
@@ -65,6 +100,8 @@ export class SubmissionsController {
 
   async getPendingSubmissions(req: Request, res: Response): Promise<void> {
     try {
+      const masterId = req.user?.userId;
+
       const query = `
         SELECT 
           s.*,
@@ -77,10 +114,11 @@ export class SubmissionsController {
         JOIN users u ON s.user_id = u.id
         JOIN projects p ON s.project_id = p.id
         WHERE s.status = 'submitted'
+          AND s.user_id != $1
         ORDER BY s.submission_date ASC
       `;
 
-      const result = await pool.query(query);
+      const result = await pool.query(query, [masterId]);
       res.json({ submissions: result.rows });
     } catch (error) {
       console.error('Get pending submissions error:', error);
@@ -106,6 +144,12 @@ export class SubmissionsController {
       }
 
       const submission = submissionResult.rows[0];
+
+      // Prevent masters from validating their own submissions
+      if (submission.user_id === masterId) {
+        res.status(403).json({ error: 'You cannot validate your own submission' });
+        return;
+      }
 
       // Update submission
       await pool.query(
@@ -138,6 +182,25 @@ export class SubmissionsController {
       const { feedback } = req.body;
       const masterId = req.user?.userId;
 
+      // Get submission details first
+      const submissionResult = await pool.query(
+        'SELECT * FROM submissions WHERE id = $1',
+        [id]
+      );
+
+      if (submissionResult.rows.length === 0) {
+        res.status(404).json({ error: 'Submission not found' });
+        return;
+      }
+
+      const submission = submissionResult.rows[0];
+
+      // Prevent masters from rejecting their own submissions
+      if (submission.user_id === masterId) {
+        res.status(403).json({ error: 'You cannot reject your own submission' });
+        return;
+      }
+
       const result = await pool.query(
         `UPDATE submissions 
          SET status = 'rejected',
@@ -148,11 +211,6 @@ export class SubmissionsController {
          RETURNING *`,
         [masterId, feedback, id]
       );
-
-      if (result.rows.length === 0) {
-        res.status(404).json({ error: 'Submission not found' });
-        return;
-      }
 
       res.json({ message: 'Submission rejected' });
     } catch (error) {

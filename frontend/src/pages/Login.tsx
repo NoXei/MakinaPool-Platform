@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login, loginLocal, isAuthenticated, isLoading } = useAuth();
+  const { login, loginLocal, isAuthenticated, isLoading, user } = useAuth();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -33,10 +33,15 @@ const Login = () => {
   }, [searchParams, toast]);
 
   useEffect(() => {
-    if (isAuthenticated && !isLoading) {
-      navigate("/home");
+    if (isAuthenticated && !isLoading && user) {
+      // Redirect based on user role
+      if (user.role === 'admin') {
+        navigate("/admin");
+      } else {
+        navigate("/home");
+      }
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, isLoading, user, navigate]);
 
   const handleLogin = async () => {
     try {
@@ -58,7 +63,7 @@ const Login = () => {
     try {
       setIsLoggingIn(true);
       await loginLocal(username, password);
-      navigate("/home");
+      // Don't navigate here - let the auth context handle it
     } catch (error: any) {
       console.error('Local login error:', error);
       toast({
