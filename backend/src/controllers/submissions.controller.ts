@@ -1,6 +1,9 @@
 import { Request, Response } from 'express';
 import pool from '../config/database';
 
+// Retry timeout in minutes (currently 1 minute for testing, will be 720 minutes = 12 hours in production)
+const RETRY_TIMEOUT_MINUTES = 1; // TODO: Change to 720 (12 hours) in production
+
 export class SubmissionsController {
   async submit(req: Request, res: Response): Promise<void> {
     try {
@@ -21,18 +24,32 @@ export class SubmissionsController {
       if (existingSubmission.rows.length > 0) {
         const submission = existingSubmission.rows[0];
         
-        // If rejected, check if 1 minute has passed
+        // If rejected, check if retry timeout has passed
         if (submission.status === 'rejected') {
-          const rejectionTime = new Date(submission.validation_date);
-          const currentTime = new Date();
-          const minutesSinceRejection = (currentTime.getTime() - rejectionTime.getTime()) / (1000 * 60);
-          
-          if (minutesSinceRejection < 1) {
-            const secondsRemaining = Math.ceil((1 - minutesSinceRejection) * 60);
-            res.status(400).json({ 
-              error: `Cannot resubmit yet. Please wait ${secondsRemaining} more second(s).` 
+          // Check if validation_date is null
+          if (!submission.validation_date) {
+            console.warn('⚠️  Rejected submission has no validation_date, allowing immediate retry');
+            // Allow retry immediately if no validation date
+          } else {
+            const rejectionTime = new Date(submission.validation_date);
+            const currentTime = new Date();
+            const minutesSinceRejection = (currentTime.getTime() - rejectionTime.getTime()) / (1000 * 60);
+            
+            console.log('🔍 Retry check:', {
+              validation_date: submission.validation_date,
+              rejectionTime: rejectionTime.toISOString(),
+              currentTime: currentTime.toISOString(),
+              minutesSinceRejection,
+              RETRY_TIMEOUT_MINUTES
             });
-            return;
+            
+            if (minutesSinceRejection < RETRY_TIMEOUT_MINUTES) {
+              const secondsRemaining = Math.ceil((RETRY_TIMEOUT_MINUTES - minutesSinceRejection) * 60);
+              res.status(400).json({ 
+                error: `Cannot resubmit yet. Please wait ${secondsRemaining} more second(s).` 
+              });
+              return;
+            }
           }
           
           // Update existing rejected submission to resubmit

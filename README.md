@@ -51,9 +51,40 @@ A modern, full-stack evaluation system for 42 school students. Built with React,
 
 ## 🚀 Quick Start
 
+### Option 1: Docker (Recommended)
+
+**Prerequisites:**
+- Docker 20.10+
+- Docker Compose 2.0+
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd MakinaPool-Platform
+
+# Configure environment
+cp .env.example .env
+# Edit .env with your settings (OAuth credentials, etc.)
+
+# Start everything with Docker
+docker compose up -d --build
+
+# Or use Makefile
+make prod-build
+```
+
+**Access:**
+- Frontend: http://localhost
+- Backend API: http://localhost:3001
+- Database: localhost:5434
+
+See [DOCKER_GUIDE.md](DOCKER_GUIDE.md) for complete Docker documentation.
+
+### Option 2: Local Development (Manual)
+
 ### Prerequisites
 - Node.js 18+ and npm
-- PostgreSQL 14+
+- Docker and Docker Compose (for database)
 - 42 API Application (create at https://profile.intra.42.fr/oauth/applications/new)
 
 ### 1. Clone and Install
@@ -67,15 +98,26 @@ cd 42-pool-platform
 npm run install:all
 ```
 
-### 2. Database Setup
+### 2. Database Setup (Docker - Recommended)
 
 ```bash
-# Create database
-createdb pool_platform
+# Start PostgreSQL in Docker container
+docker-compose up -d
 
-# Run schema
+# Verify database is running
+docker-compose ps
+```
+
+The database will be automatically initialized with the schema and seed data.
+
+**Alternative: Manual PostgreSQL Setup**
+```bash
+# If you prefer to run PostgreSQL manually without Docker
+createdb pool_platform
 psql pool_platform < backend/schema.sql
 ```
+
+For detailed Docker instructions, see [README.Docker.md](README.Docker.md)
 
 ### 3. Backend Configuration
 

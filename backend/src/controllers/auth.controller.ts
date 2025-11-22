@@ -72,6 +72,19 @@ export class AuthController {
 
   async login(req: Request, res: Response): Promise<void> {
     try {
+      // Check if OAuth is configured
+      const clientId = process.env.CLIENT_ID || process.env.OAUTH_CLIENT_ID;
+      const clientSecret = process.env.CLIENT_SECRET || process.env.OAUTH_CLIENT_SECRET;
+      
+      if (!clientId || clientId === 'your_42_oauth_client_id' || 
+          !clientSecret || clientSecret === 'your_42_oauth_client_secret') {
+        res.status(503).json({ 
+          error: '42 OAuth is not configured',
+          message: 'Please configure CLIENT_ID and CLIENT_SECRET in backend/.env file. See LOGIN_CREDENTIALS.md for details.'
+        });
+        return;
+      }
+
       const state = crypto.randomBytes(32).toString('hex');
       stateStore.set(state, Date.now());
 
@@ -113,16 +126,16 @@ export class AuthController {
       // Get user info from 42 API
       const oauth42User = await oauthService.getUserInfo(accessToken);
 
-      // Check if user is in whitelist
-      const whitelistResult = await pool.query(
-        'SELECT * FROM whitelist WHERE login42 = $1',
-        [oauth42User.login]
-      );
+      // TEMPORARY: Whitelist check disabled for testing
+      // const whitelistResult = await pool.query(
+      //   'SELECT * FROM whitelist WHERE login42 = $1',
+      //   [oauth42User.login]
+      // );
 
-      if (whitelistResult.rows.length === 0) {
-        res.status(403).json({ error: 'User not in whitelist' });
-        return;
-      }
+      // if (whitelistResult.rows.length === 0) {
+      //   res.status(403).json({ error: 'User not in whitelist' });
+      //   return;
+      // }
 
       // Check if user exists, if not create
       let userResult = await pool.query(

@@ -49,6 +49,41 @@ This will install root dependencies and both backend and frontend dependencies.
 
 ### 2. Database Setup
 
+**Option A: Docker (Recommended)**
+
+```bash
+# Start PostgreSQL container (will auto-initialize with schema)
+docker-compose up -d
+
+# Verify database is running
+docker-compose ps
+
+# Check logs
+docker-compose logs postgres
+```
+
+The Docker setup automatically:
+- Creates the PostgreSQL container
+- Initializes the database with schema and seed data
+- Persists data in a Docker volume
+
+See [README.Docker.md](README.Docker.md) for detailed Docker instructions.
+
+**Quick Database Commands** (with Docker):
+
+```bash
+# Use the database management script
+./db.sh start      # Start database
+./db.sh stop       # Stop database
+./db.sh status     # Check status
+./db.sh logs       # View logs
+./db.sh shell      # Open psql shell
+./db.sh backup     # Create backup
+./db.sh health     # Check health
+```
+
+**Option B: Manual PostgreSQL Setup**
+
 ```bash
 # Create PostgreSQL database
 createdb pool_platform

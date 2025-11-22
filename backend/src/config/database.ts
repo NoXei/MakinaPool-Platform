@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
-import dotenv from 'dotenv';
 
-dotenv.config();
+// Note: dotenv is loaded in index.ts for development mode
+// In production (Docker), environment variables are set directly by docker-compose
 
 const poolConfig: any = {
   host: process.env.DATABASE_HOST || 'localhost',

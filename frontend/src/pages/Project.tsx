@@ -15,6 +15,7 @@ const Project = () => {
   const [project, setProject] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [currentTime, setCurrentTime] = useState(Date.now());
 
   useEffect(() => {
     const fetchProject = async () => {
@@ -33,6 +34,14 @@ const Project = () => {
 
     fetchProject();
   }, [id]);
+
+  // Update current time every second for retry countdown
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleSubmit = async () => {
     if (!id) return;
@@ -109,11 +118,11 @@ const Project = () => {
           </Button>
         );
       case "rejected":
-        // Check if 1 minute has passed since rejection
+        // Check if retry timeout has passed (1 minute for testing, will be 12 hours in production)
+        const RETRY_TIMEOUT_MINUTES = 1; // TODO: Change to 720 (12 hours) in production
         const rejectionTime = project.validation_date ? new Date(project.validation_date).getTime() : 0;
-        const currentTime = Date.now();
         const minutesSinceRejection = (currentTime - rejectionTime) / (1000 * 60);
-        const canRetry = minutesSinceRejection >= 1;
+        const canRetry = minutesSinceRejection >= RETRY_TIMEOUT_MINUTES;
         
         if (canRetry) {
           return (
@@ -138,7 +147,7 @@ const Project = () => {
             </Button>
           );
         } else {
-          const secondsRemaining = Math.ceil((1 - minutesSinceRejection) * 60);
+          const secondsRemaining = Math.ceil((RETRY_TIMEOUT_MINUTES - minutesSinceRejection) * 60);
           return (
             <Button disabled className="w-full" size="lg" variant="destructive">
               <XCircle className="w-4 h-4 mr-2" />

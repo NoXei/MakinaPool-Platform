@@ -49,9 +49,19 @@ const Login = () => {
       await login();
     } catch (error: any) {
       console.error('Login error:', error);
+      
+      // Check if it's a configuration error
+      let errorMessage = error.message || "Failed to initiate login. Please try again.";
+      let errorTitle = "Login Failed";
+      
+      if (error.message?.includes('not configured') || error.message?.includes('503')) {
+        errorTitle = "42 OAuth Not Configured";
+        errorMessage = "42 OAuth credentials are not configured. Please use the Admin Login below or configure OAuth credentials in backend/.env";
+      }
+      
       toast({
-        title: "Login Failed",
-        description: error.message || "Failed to initiate login. Please try again.",
+        title: errorTitle,
+        description: errorMessage,
         variant: "destructive",
       });
       setIsLoggingIn(false);

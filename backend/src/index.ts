@@ -11,7 +11,10 @@ import submissionsRoutes from './routes/submissions.routes';
 import usersRoutes from './routes/users.routes';
 import adminRoutes from './routes/admin.routes';
 
-dotenv.config();
+// Only load .env file in development (Docker sets environment variables directly)
+if (process.env.NODE_ENV !== 'production') {
+  dotenv.config();
+}
 
 const app: Application = express();
 const PORT = process.env.PORT || 3001;

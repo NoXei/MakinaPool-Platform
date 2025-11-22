@@ -10,12 +10,23 @@ export class OAuthService {
   private apiUrl: string;
 
   constructor() {
-    this.clientId = process.env.OAUTH_CLIENT_ID!;
-    this.clientSecret = process.env.OAUTH_CLIENT_SECRET!;
-    this.callbackUrl = process.env.OAUTH_CALLBACK_URL!;
-    this.authorizeUrl = process.env.OAUTH_AUTHORIZE_URL!;
-    this.tokenUrl = process.env.OAUTH_TOKEN_URL!;
-    this.apiUrl = process.env.OAUTH_API_URL!;
+    // Support both old and new environment variable names
+    this.clientId = process.env.CLIENT_ID || process.env.OAUTH_CLIENT_ID || '';
+    this.clientSecret = process.env.CLIENT_SECRET || process.env.OAUTH_CLIENT_SECRET || '';
+    this.callbackUrl = process.env.REDIRECT_URI || process.env.OAUTH_CALLBACK_URL || 'http://localhost:3001/api/auth/callback';
+    
+    // 42 API endpoints with defaults
+    this.authorizeUrl = process.env.OAUTH_AUTHORIZE_URL || 'https://api.intra.42.fr/oauth/authorize';
+    this.tokenUrl = process.env.OAUTH_TOKEN_URL || 'https://api.intra.42.fr/oauth/token';
+    this.apiUrl = process.env.OAUTH_API_URL || 'https://api.intra.42.fr/v2';
+
+    // Validate required credentials
+    if (!this.clientId || this.clientId === 'your_42_oauth_client_id') {
+      console.warn('⚠️  42 OAuth CLIENT_ID not configured. 42 login will not work.');
+    }
+    if (!this.clientSecret || this.clientSecret === 'your_42_oauth_client_secret') {
+      console.warn('⚠️  42 OAuth CLIENT_SECRET not configured. 42 login will not work.');
+    }
   }
 
   getAuthorizationUrl(state: string): string {
