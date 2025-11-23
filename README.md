@@ -269,8 +269,10 @@ npm run start:frontend
 - Check callback URL matches in 42 app settings
 - Ensure user is in whitelist table
 
-## 📚 Resources
+## 📚 Documentation
 
+- **[PROJECTS_PERSISTENCE.md](PROJECTS_PERSISTENCE.md)** - Project persistence & disaster recovery
+- **[DOCKER_GUIDE.md](DOCKER_GUIDE.md)** - Docker setup and management
 - [42 API Documentation](https://api.intra.42.fr/apidoc)
 - [React Documentation](https://react.dev)
 - [Vite Documentation](https://vitejs.dev)

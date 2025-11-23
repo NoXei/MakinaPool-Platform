@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const Project = () => {
   const { id } = useParams();
@@ -249,9 +251,9 @@ const Project = () => {
                 </div>
                 <ScrollArea className="h-[calc(100vh-16rem)]">
                   <div className="p-6 prose prose-slate max-w-none dark:prose-invert">
-                    <div className="whitespace-pre-wrap leading-relaxed">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {project.subject_markdown || 'No documentation available.'}
-                    </div>
+                    </ReactMarkdown>
                   </div>
                 </ScrollArea>
               </CardContent>

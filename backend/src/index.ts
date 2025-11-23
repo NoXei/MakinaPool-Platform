@@ -3,6 +3,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import pool from './config/database';
+import { loadProjectDefinitions } from './services/projects.loader';
 
 // Import routes
 import authRoutes from './routes/auth.routes';
@@ -58,6 +59,9 @@ app.listen(PORT, async () => {
     await pool.query('SELECT NOW()');
     console.log(`🚀 Server is running on http://localhost:${PORT}`);
     console.log(`📊 Database connected successfully`);
+    
+    // Load project definitions from configuration
+    await loadProjectDefinitions();
   } catch (error) {
     console.error('❌ Failed to connect to database:', error);
     process.exit(1);

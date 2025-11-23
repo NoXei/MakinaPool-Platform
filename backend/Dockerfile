@@ -51,6 +51,9 @@ RUN npm install --only=production
 # Copy built application from build stage
 COPY --from=build /app/dist ./dist
 
+# Copy data files (projects.json, etc.)
+COPY --from=build /app/src/data ./src/data
+
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs && \
     adduser -S nodejs -u 1001
