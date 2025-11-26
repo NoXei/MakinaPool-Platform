@@ -342,7 +342,7 @@ export const ModuleCard = ({
               {/* Hardware */}
               {moduleInfo.hardware && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-2">Hardware Required</h3>
+                  <h3 className="text-lg font-semibold mb-2">Requirements</h3>
                   <div className="prose prose-sm dark:prose-invert max-w-none bg-muted/50 rounded-lg p-4">
                     <ReactMarkdown>{moduleInfo.hardware}</ReactMarkdown>
                   </div>

@@ -5,11 +5,11 @@ Create the foundation of the smart light system by building a proximity-activate
 ## Hardware
 - ESP32/Arduino
 - Relay Module
-- Ultrasonic Sensor (HC-SR04)
+- Ultrasonic Sensor (HC-SR04) / PIR sensor
 
 ## Task
-- Build a basic circuit integrating the relay and ultrasonic sensor
-- Write code to detect proximity using the ultrasonic sensor
+- Build a basic circuit integrating the relay and ultrasonic sensor / PIR sensor
+- Write code to detect proximity using the ultrasonic sensor / PIR sensor
 - Control the relay to turn the light on/off based on distance
 
 ## Goal
