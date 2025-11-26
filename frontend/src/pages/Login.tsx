@@ -21,6 +21,16 @@ const Login = () => {
   const { toast } = useToast();
 
   useEffect(() => {
+    // Check for blocked status in URL
+    const blocked = searchParams.get('blocked');
+    const blockedUntil = searchParams.get('blocked_until');
+    const blockedReason = searchParams.get('blocked_reason');
+    
+    if (blocked === 'true' && blockedUntil) {
+      navigate(`/blocked?blocked_until=${encodeURIComponent(blockedUntil)}&blocked_reason=${encodeURIComponent(blockedReason || '')}`);
+      return;
+    }
+
     // Check for error in URL
     const error = searchParams.get('error');
     if (error) {
@@ -30,7 +40,7 @@ const Login = () => {
         variant: "destructive",
       });
     }
-  }, [searchParams, toast]);
+  }, [searchParams, toast, navigate]);
 
   useEffect(() => {
     if (isAuthenticated && !isLoading && user) {
@@ -76,6 +86,21 @@ const Login = () => {
       // Don't navigate here - let the auth context handle it
     } catch (error: any) {
       console.error('Local login error:', error);
+      
+      // Check if user is blocked
+      if (error.message?.includes('blocked')) {
+        // Error message should be JSON from the backend
+        try {
+          const errorData = JSON.parse(error.message);
+          if (errorData.blocked) {
+            navigate(`/blocked?blocked_until=${encodeURIComponent(errorData.blocked_until)}&blocked_reason=${encodeURIComponent(errorData.blocked_reason || '')}`);
+            return;
+          }
+        } catch {
+          // If not JSON, show generic message
+        }
+      }
+      
       toast({
         title: "Login Failed",
         description: error.message || "Invalid username or password.",

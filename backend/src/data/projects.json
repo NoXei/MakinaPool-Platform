@@ -264,43 +264,5 @@
         "display_order": 6
       }
     ]
-  },
-  {
-    "id": "8a7f5e3d-2b4c-4f1a-9d6e-3c8b1a5f7e9d",
-    "title": "Video Showcase Platform",
-    "description": "A team-based multimedia project for creating, editing, and publishing professional technical showcase videos",
-    "subject_markdown": "# Video Showcase Platform\n\n## Team Project Overview\n\nCreate professional technical showcase videos from concept to publication. This multimedia project requires 6 team members, each specializing in different aspects of video production.\n\n## Modules\n\n1. **Script Writing & Storyboarding** - Content planning and narrative structure\n2. **Filming & Camera Work** - Video capture and cinematography\n3. **Video Editing** - Post-production and visual storytelling\n4. **Sound Design & Audio Engineering** - Audio quality and mixing\n5. **3D Graphics & Animation** - Visual effects and animated elements\n6. **Publishing & Distribution** - Platform optimization and audience reach\n\n## Integration Goal\n\nProduce a complete professional showcase video (or series) demonstrating technical projects from the makerspace, ready for publication on multiple platforms during evaluation.\n\n## Target Audience\n\nPotential members, sponsors, and the wider maker community seeking inspiration and technical knowledge.",
-    "modules": [
-      {
-        "title": "Script Writing & Storyboarding",
-        "description_file_path": "subjects/video-showcase/01-scripting.md",
-        "display_order": 1
-      },
-      {
-        "title": "Filming & Camera Work",
-        "description_file_path": "subjects/video-showcase/02-filming.md",
-        "display_order": 2
-      },
-      {
-        "title": "Video Editing",
-        "description_file_path": "subjects/video-showcase/03-editing.md",
-        "display_order": 3
-      },
-      {
-        "title": "Sound Design & Audio Engineering",
-        "description_file_path": "subjects/video-showcase/04-sound-design.md",
-        "display_order": 4
-      },
-      {
-        "title": "3D Graphics & Animation",
-        "description_file_path": "subjects/video-showcase/05-3d-graphics.md",
-        "display_order": 5
-      },
-      {
-        "title": "Publishing & Distribution",
-        "description_file_path": "subjects/video-showcase/06-publishing.md",
-        "display_order": 6
-      }
-    ]
   }
 ]

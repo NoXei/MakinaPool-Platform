@@ -97,7 +97,7 @@ const MastersBoard = () => {
       await apiClient.validateProject(projectId, feedback.passed, feedback.feedback);
       
       if (feedback.passed) {
-        toast.success('Project showcase validated! Team succeeded. 🎉');
+        toast.success('Project showcase validated! Bonus star awarded to all team members. 🎉');
       } else {
         toast.success('Project showcase rejected. Team can resubmit after improvements.');
       }
@@ -317,8 +317,10 @@ const MastersBoard = () => {
                           <div className="flex-1">
                             <CardTitle className="text-2xl">{submission.project_title}</CardTitle>
                             <CardDescription>
-                              Category: <span className="capitalize">{submission.category}</span> • 
-                              All 6 modules validated
+                              {submission.category && (
+                                <span className="capitalize">{submission.category} • </span>
+                              )}
+                              All modules validated
                             </CardDescription>
                             <p className="text-xs text-muted-foreground mt-1">
                               Submitted {new Date(submission.submitted_at).toLocaleString()}
@@ -329,12 +331,24 @@ const MastersBoard = () => {
 
                       <CardContent className="space-y-4">
                         <div className="bg-muted p-4 rounded-lg">
-                          <h4 className="font-semibold mb-2">Team Members</h4>
-                          <div className="flex flex-wrap gap-2">
+                          <h4 className="font-semibold mb-3 flex items-center gap-2">
+                            <Users className="w-4 h-4" />
+                            Team Members
+                          </h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {submission.team_members?.map((member: any) => (
-                              <Badge key={member.user_id} variant="secondary" className="text-sm">
-                                {member.user_name || member.user_login} ({member.module_title})
-                              </Badge>
+                              <div key={member.user_id} className="flex items-center gap-2 p-2 bg-background rounded border">
+                                <Avatar className="h-8 w-8">
+                                  <AvatarImage src={member.user_avatar} />
+                                  <AvatarFallback className="text-xs">
+                                    {member.user_name?.substring(0, 2).toUpperCase() || '??'}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium truncate">{member.user_name || member.user_login}</p>
+                                  <p className="text-xs text-muted-foreground truncate">#{member.display_order} {member.module_title}</p>
+                                </div>
+                              </div>
                             ))}
                           </div>
                         </div>

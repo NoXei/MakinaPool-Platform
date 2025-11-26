@@ -32,6 +32,28 @@ export class AuthController {
 
       const user = result.rows[0];
 
+      // Check if user is blocked
+      if (user.is_blocked && user.blocked_until) {
+        const now = new Date();
+        const blockedUntil = new Date(user.blocked_until);
+
+        if (now < blockedUntil) {
+          res.status(403).json({ 
+            error: 'Account blocked',
+            blocked: true,
+            blocked_until: user.blocked_until,
+            blocked_reason: user.blocked_reason
+          });
+          return;
+        } else {
+          // Block period expired, unblock the user
+          await pool.query(
+            'UPDATE users SET is_blocked = FALSE, blocked_until = NULL, blocked_reason = NULL WHERE id = $1',
+            [user.id]
+          );
+        }
+      }
+
       // Verify password (stored in email field for local accounts)
       const passwordMatch = await bcrypt.compare(password, user.email);
       
@@ -176,6 +198,30 @@ export class AuthController {
           ]
         );
         user = updateResult.rows[0];
+      }
+
+      // Check if user is blocked
+      if (user.is_blocked && user.blocked_until) {
+        const now = new Date();
+        const blockedUntil = new Date(user.blocked_until);
+
+        if (now < blockedUntil) {
+          // User is blocked - redirect to frontend with block info
+          const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+          const params = new URLSearchParams({
+            blocked: 'true',
+            blocked_until: typeof user.blocked_until === 'string' ? user.blocked_until : user.blocked_until.toISOString(),
+            blocked_reason: user.blocked_reason || 'No reason provided'
+          });
+          res.redirect(`${frontendUrl}/?${params.toString()}`);
+          return;
+        } else {
+          // Block period expired, unblock the user
+          await pool.query(
+            'UPDATE users SET is_blocked = FALSE, blocked_until = NULL, blocked_reason = NULL WHERE id = $1',
+            [user.id]
+          );
+        }
       }
 
       // Generate JWT token

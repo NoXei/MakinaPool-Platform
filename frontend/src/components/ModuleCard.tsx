@@ -38,7 +38,6 @@ interface ModuleCardProps {
   onSubscribe?: (moduleId: string) => void;
   onUnsubscribe?: (moduleId: string) => void;
   onSubmit?: (moduleId: string) => void;
-  onFileEmpty?: (moduleId: string) => void;
   isLoading?: boolean;
 }
 
@@ -48,7 +47,6 @@ export const ModuleCard = ({
   onSubscribe,
   onUnsubscribe,
   onSubmit,
-  onFileEmpty,
   isLoading = false
 }: ModuleCardProps) => {
   const { subscription } = module;
@@ -186,7 +184,6 @@ export const ModuleCard = ({
   const moduleInfo = parseModuleInfo();
   const canUnsubscribe = isMySubscription && subscription?.status === 'subscribed';
   const canSubmit = isMySubscription && subscription?.status === 'subscribed';
-  const canFileEmpty = isMySubscription && subscription?.status === 'subscribed';
   const canRetry = isMySubscription && subscription?.status === 'rejected';
 
   const handleAction = (action: () => void) => {
@@ -396,24 +393,13 @@ export const ModuleCard = ({
             )}
 
             {canSubmit && onSubmit && (
-              <>
-                <Button
-                  onClick={() => handleAction(() => onSubmit(module.id))}
-                  disabled={isLoading}
-                  className="flex-1"
-                >
-                  Submit Module
-                </Button>
-                {canFileEmpty && onFileEmpty && (
-                  <Button
-                    variant="outline"
-                    onClick={() => handleAction(() => onFileEmpty(module.id))}
-                    disabled={isLoading}
-                  >
-                    File Empty
-                  </Button>
-                )}
-              </>
+              <Button
+                onClick={() => handleAction(() => onSubmit(module.id))}
+                disabled={isLoading}
+                className="flex-1"
+              >
+                Submit Module
+              </Button>
             )}
 
             {canRetry && onSubmit && (

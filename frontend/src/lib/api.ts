@@ -9,6 +9,9 @@ export interface User {
   stars: number;
   role: 'user' | 'master' | 'admin';
   first_login_completed: boolean;
+  is_blocked?: boolean;
+  blocked_until?: string;
+  blocked_reason?: string;
 }
 
 export interface AuthResponse {
@@ -174,12 +177,6 @@ class ApiClient {
     });
   }
 
-  async fileEmptySubmission(moduleId: string): Promise<any> {
-    return this.request(`/modules/${moduleId}/file-empty`, {
-      method: 'POST',
-    });
-  }
-
   async forceUnsubscribe(moduleId: string, userId: string): Promise<any> {
     return this.request(`/modules/${moduleId}/subscription/${userId}`, {
       method: 'DELETE',
@@ -244,6 +241,23 @@ class ApiClient {
       method: 'PUT',
       body: JSON.stringify({ stars }),
     });
+  }
+
+  async blockUser(userId: string, duration_hours: number, reason?: string): Promise<any> {
+    return this.request(`/users/${userId}/block`, {
+      method: 'POST',
+      body: JSON.stringify({ duration_hours, reason }),
+    });
+  }
+
+  async unblockUser(userId: string): Promise<any> {
+    return this.request(`/users/${userId}/unblock`, {
+      method: 'POST',
+    });
+  }
+
+  async getBlockedUsers(): Promise<any> {
+    return this.request('/users/blocked');
   }
 
   async completeFirstLogin(): Promise<{ success: boolean }> {

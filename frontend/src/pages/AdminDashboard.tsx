@@ -34,8 +34,12 @@ const AdminDashboard = () => {
       ]);
       
       setStats(statsData.stats);
-      // Get only the 5 most recent submissions
-      setRecentSubmissions(submissionsData.submissions.slice(0, 5));
+      // Combine module and project submissions, then get only the 5 most recent
+      const allSubmissions = [
+        ...(submissionsData.module_submissions || []),
+        ...(submissionsData.project_submissions || [])
+      ].sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime());
+      setRecentSubmissions(allSubmissions.slice(0, 5));
     } catch (error: any) {
       console.error('Failed to fetch admin data:', error);
       toast.error('Failed to load dashboard data');
@@ -102,6 +106,7 @@ const AdminDashboard = () => {
                   <TableRow>
                     <TableHead>User</TableHead>
                     <TableHead>Project</TableHead>
+                    <TableHead>Module</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Status</TableHead>
                   </TableRow>
@@ -109,17 +114,20 @@ const AdminDashboard = () => {
                 <TableBody>
                   {recentSubmissions.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center text-muted-foreground">
+                      <TableCell colSpan={5} className="text-center text-muted-foreground">
                         No submissions yet
                       </TableCell>
                     </TableRow>
                   ) : (
                     recentSubmissions.map((submission) => (
-                      <TableRow key={submission.id}>
+                      <TableRow key={submission.submission_id}>
                         <TableCell className="font-medium">{submission.user_name || submission.user_login}</TableCell>
                         <TableCell>{submission.project_title}</TableCell>
                         <TableCell className="text-muted-foreground">
-                          {new Date(submission.submission_date).toLocaleString()}
+                          {submission.type === 'module' ? submission.module_title : '-'}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {new Date(submission.submitted_at).toLocaleString()}
                         </TableCell>
                         <TableCell>
                           <StatusBadge status={submission.status} />

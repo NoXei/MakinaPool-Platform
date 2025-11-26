@@ -113,7 +113,7 @@ export class AdminController {
 
   async getStats(req: Request, res: Response): Promise<void> {
     try {
-      const totalUsers = await pool.query('SELECT COUNT(*) as count FROM users');
+      const totalUsers = await pool.query("SELECT COUNT(*) as count FROM users WHERE role != 'admin'");
       const totalProjects = await pool.query('SELECT COUNT(*) as count FROM projects');
       const totalSubmissions = await pool.query('SELECT COUNT(*) as count FROM module_subscriptions');
       const pendingSubmissions = await pool.query(

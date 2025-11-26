@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS users (
     stars INTEGER DEFAULT 0,
     role VARCHAR(20) DEFAULT 'user' CHECK (role IN ('user', 'master', 'admin')),
     first_login_completed BOOLEAN DEFAULT FALSE,
+    is_blocked BOOLEAN DEFAULT FALSE,
+    blocked_until TIMESTAMP,
+    blocked_reason TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

@@ -73,7 +73,7 @@ export class SubmissionsController {
 
           const { total, validated } = allModulesResult.rows[0];
           
-          // If all modules validated, check if project already has a submission
+          // If all modules validated, create project submission for showcase review
           if (parseInt(total) === parseInt(validated)) {
             // Check if project_submission already exists for this project
             const existingSubmission = await client.query(
@@ -184,9 +184,24 @@ export class SubmissionsController {
           [finalStatus, masterId, feedback || null, projectSubmission.id]
         );
 
+        // Award bonus star to all team members if project passed
+        if (passed) {
+          await client.query(
+            `UPDATE users
+             SET stars = stars + 1
+             WHERE id IN (
+               SELECT ms.user_id
+               FROM module_subscriptions ms
+               JOIN modules m ON ms.module_id = m.id
+               WHERE m.project_id = $1 AND ms.status = 'validated'
+             )`,
+            [project_id]
+          );
+        }
+
         await client.query('COMMIT');
         res.json({ 
-          message: `Project ${passed ? 'validated' : 'rejected'} successfully`,
+          message: `Project ${passed ? 'validated' : 'rejected'} successfully${passed ? '. Bonus star awarded to all team members!' : ''}`,
           status: finalStatus
         });
       } catch (error) {
@@ -255,7 +270,7 @@ export class SubmissionsController {
               'validated_at', ms.validated_at,
               'validation_feedback', ms.validation_feedback
             ) ORDER BY m.display_order
-          ) as modules
+          ) as team_members
         FROM project_submissions ps
         JOIN projects p ON ps.project_id = p.id
         LEFT JOIN users v ON ps.validated_by = v.id

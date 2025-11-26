@@ -26,7 +26,14 @@ export class ProjectsController {
            WHERE m.project_id = p.id 
            AND ms.user_id = $1 
            AND ms.status = 'validated'
-          ) as stars_earned
+          ) as stars_earned,
+          (SELECT COUNT(*) FROM modules m WHERE m.project_id = p.id) as total_modules,
+          (SELECT COUNT(*) 
+           FROM modules m
+           JOIN module_subscriptions ms ON ms.module_id = m.id
+           WHERE m.project_id = p.id 
+           AND ms.status IN ('subscribed', 'submitted', 'not_submitted', 'validated')
+          ) as occupied_modules
         FROM projects p
         ORDER BY p.created_at DESC
       `;
@@ -65,6 +72,13 @@ export class ProjectsController {
            AND ms.user_id = $1 
            AND ms.status = 'validated'
           ) as stars_earned,
+          (SELECT COUNT(*) FROM modules m WHERE m.project_id = p.id) as total_modules,
+          (SELECT COUNT(*) 
+           FROM modules m
+           JOIN module_subscriptions ms ON ms.module_id = m.id
+           WHERE m.project_id = p.id 
+           AND ms.status IN ('subscribed', 'submitted', 'not_submitted', 'validated')
+          ) as occupied_modules,
           u.display_name as creator_name
         FROM projects p
         LEFT JOIN users u ON p.created_by = u.id

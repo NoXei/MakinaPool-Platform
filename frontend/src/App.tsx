@@ -13,6 +13,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import MastersBoard from "./pages/MastersBoard";
 import ManageUsers from "./pages/ManageUsers";
 import ManageProjects from "./pages/ManageProjects";
+import Blocked from "./pages/Blocked";
+import BlockedUsers from "./pages/BlockedUsers";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,6 +29,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Login />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/blocked" element={<Blocked />} />
             <Route path="/home" element={
               <ProtectedRoute>
                 <Home />
@@ -45,6 +48,11 @@ const App = () => (
             <Route path="/admin/manage-users" element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <ManageUsers />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/blocked-users" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <BlockedUsers />
               </ProtectedRoute>
             } />
             <Route path="/admin/manage-projects" element={

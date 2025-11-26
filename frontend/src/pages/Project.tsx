@@ -117,27 +117,6 @@ const Project = () => {
     }
   };
 
-  const handleFileEmpty = (moduleId: string) => {
-    setSelectedModule({ id: moduleId, action: 'file_empty' });
-  };
-
-  const confirmFileEmpty = async () => {
-    if (!selectedModule) return;
-
-    setActionLoading(true);
-    try {
-      await apiClient.fileEmptySubmission(selectedModule.id);
-      toast.success('Empty submission filed successfully');
-      await Promise.all([fetchProjectData(), refreshUser()]);
-    } catch (error: any) {
-      console.error('Failed to file empty submission:', error);
-      toast.error(error.message || 'Failed to file empty submission');
-    } finally {
-      setActionLoading(false);
-      setSelectedModule(null);
-    }
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -164,6 +143,7 @@ const Project = () => {
   const validatedModules = modules.filter(m => 
     m.subscription && m.subscription.status === 'validated'
   ).length;
+  const totalModules = modules.length;
 
   const getDialogContent = () => {
     if (!selectedModule) return null;
@@ -191,13 +171,6 @@ const Project = () => {
           description: `Are you sure you want to submit "${module?.title}"? Once submitted, you cannot make changes until it's validated or rejected. If rejected, you'll need to wait 2 days before resubmitting.`,
           confirmText: 'Submit',
           onConfirm: confirmSubmit
-        };
-      case 'file_empty':
-        return {
-          title: 'File Empty Submission',
-          description: `Are you sure you want to file an empty submission for "${module?.title}"? This should only be used if you cannot complete the module. The project can still be validated with empty submissions.`,
-          confirmText: 'File Empty',
-          onConfirm: confirmFileEmpty
         };
       default:
         return null;
@@ -227,7 +200,7 @@ const Project = () => {
 
           {/* Team Status Card */}
           <ProjectTeamStatus
-            totalModules={6}
+            totalModules={totalModules}
             subscribedModules={subscribedModules}
             submittedModules={submittedModules}
             validatedModules={validatedModules}
@@ -278,7 +251,6 @@ const Project = () => {
                   onSubscribe={handleSubscribe}
                   onUnsubscribe={handleUnsubscribe}
                   onSubmit={handleSubmit}
-                  onFileEmpty={handleFileEmpty}
                   isLoading={actionLoading}
                 />
               ))}

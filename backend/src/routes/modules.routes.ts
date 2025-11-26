@@ -41,16 +41,10 @@ router.post(
   modulesController.submitModule.bind(modulesController)
 );
 
-// File empty submission for a module
-router.post(
-  '/modules/:module_id/file-empty',
-  authenticateToken,
-  modulesController.fileEmptySubmission.bind(modulesController)
-);
-
 // Admin-only: Force unsubscribe a user from a module
 router.delete(
   '/modules/:module_id/subscription/:user_id',
+  authenticateToken,
   requireMaster,
   modulesController.forceUnsubscribe.bind(modulesController)
 );

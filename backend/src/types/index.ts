@@ -7,6 +7,9 @@ export interface User {
   stars: number;
   role: 'user' | 'master' | 'admin';
   first_login_completed: boolean;
+  is_blocked?: boolean;
+  blocked_until?: string | Date;
+  blocked_reason?: string;
   created_at: Date;
   updated_at: Date;
 }

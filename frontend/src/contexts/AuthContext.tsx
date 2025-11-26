@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiClient, User } from '@/lib/api';
 import { WelcomeCard } from '@/components/WelcomeCard';
 
@@ -37,8 +38,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
       
       return userData;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to fetch user:', error);
+      
+      // Check if user is blocked
+      if (error.message?.includes('blocked')) {
+        try {
+          const response = await fetch('/api/auth/me', {
+            headers: {
+              'Authorization': `Bearer ${apiClient.getToken()}`
+            }
+          });
+          const errorData = await response.json();
+          
+          if (errorData.blocked) {
+            apiClient.clearToken();
+            setUser(null);
+            const params = new URLSearchParams({
+              blocked_until: errorData.blocked_until,
+              blocked_reason: errorData.blocked_reason || 'No reason provided'
+            });
+            window.location.href = `/blocked?${params.toString()}`;
+            return null;
+          }
+        } catch {
+          // Fallback if parsing fails
+        }
+      }
+      
       apiClient.clearToken();
       setUser(null);
       return null;
