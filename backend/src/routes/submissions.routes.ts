@@ -4,11 +4,16 @@ import { authenticateToken, requireMaster } from '../middlewares/auth';
 
 const router = Router();
 
-router.post('/', authenticateToken, submissionsController.submit.bind(submissionsController));
-router.get('/my', authenticateToken, submissionsController.getMySubmissions.bind(submissionsController));
+// Module-level submissions and validation
+router.get('/modules', authenticateToken, requireMaster, submissionsController.getModuleSubmissions.bind(submissionsController));
+router.post('/modules/:module_id/validate', authenticateToken, requireMaster, submissionsController.validateModule.bind(submissionsController));
+
+// Project-level submissions and validation (showcase review)
+router.get('/projects', authenticateToken, requireMaster, submissionsController.getProjectSubmissions.bind(submissionsController));
+router.post('/projects/:project_id/validate', authenticateToken, requireMaster, submissionsController.validateProject.bind(submissionsController));
+
+// Legacy/admin overview
 router.get('/', authenticateToken, requireMaster, submissionsController.getAllSubmissions.bind(submissionsController));
 router.get('/pending', authenticateToken, requireMaster, submissionsController.getPendingSubmissions.bind(submissionsController));
-router.post('/:id/validate', authenticateToken, requireMaster, submissionsController.validate.bind(submissionsController));
-router.post('/:id/reject', authenticateToken, requireMaster, submissionsController.reject.bind(submissionsController));
 
 export default router;

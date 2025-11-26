@@ -100,7 +100,7 @@ const Login = () => {
           <div className="mx-auto w-16 h-16 bg-primary rounded-lg flex items-center justify-center">
             <Code2 className="w-10 h-10 text-primary-foreground" />
           </div>
-          <CardTitle className="text-3xl font-bold">42 Evaluation</CardTitle>
+          <CardTitle className="text-3xl font-bold">Makina-Master Integration Platform</CardTitle>
           <CardDescription className="text-base">
             Sign in to access the platform
           </CardDescription>

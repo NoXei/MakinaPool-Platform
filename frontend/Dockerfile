@@ -35,7 +35,7 @@ RUN npm install
 COPY . .
 
 # Build argument for API URL
-ARG VITE_API_URL=http://localhost:3001/api
+ARG VITE_API_URL=/api
 ENV VITE_API_URL=${VITE_API_URL}
 
 # Build application

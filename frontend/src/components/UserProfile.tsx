@@ -5,10 +5,10 @@ interface UserProfileProps {
   name: string;
   avatar?: string;
   stars: number;
-  role?: "pooler" | "master" | "admin";
+  role?: "bot" | "master" | "admin";
 }
 
-export const UserProfile = ({ name, avatar, stars, role = "pooler" }: UserProfileProps) => {
+export const UserProfile = ({ name, avatar, stars, role = "bot" }: UserProfileProps) => {
   const initials = name
     .split(" ")
     .map((n) => n[0])
@@ -16,7 +16,7 @@ export const UserProfile = ({ name, avatar, stars, role = "pooler" }: UserProfil
     .toUpperCase();
 
   const roleColors = {
-    pooler: "text-black dark:text-white",
+    bot: "text-black dark:text-white",
     master: "text-black dark:text-white",
     admin: "text-black dark:text-white",
   };

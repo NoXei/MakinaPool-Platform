@@ -115,18 +115,18 @@ export class AdminController {
     try {
       const totalUsers = await pool.query('SELECT COUNT(*) as count FROM users');
       const totalProjects = await pool.query('SELECT COUNT(*) as count FROM projects');
-      const totalSubmissions = await pool.query('SELECT COUNT(*) as count FROM submissions');
+      const totalSubmissions = await pool.query('SELECT COUNT(*) as count FROM module_subscriptions');
       const pendingSubmissions = await pool.query(
-        "SELECT COUNT(*) as count FROM submissions WHERE status = 'submitted'"
+        "SELECT COUNT(*) as count FROM project_submissions WHERE status = 'pending_validation'"
       );
       const validatedSubmissions = await pool.query(
-        "SELECT COUNT(*) as count FROM submissions WHERE status = 'validated'"
+        "SELECT COUNT(*) as count FROM module_subscriptions WHERE status = 'validated'"
       );
 
       // Recent submissions (last 7 days)
       const recentSubmissions = await pool.query(
-        `SELECT COUNT(*) as count FROM submissions 
-         WHERE submission_date >= NOW() - INTERVAL '7 days'`
+        `SELECT COUNT(*) as count FROM module_subscriptions 
+         WHERE submitted_at >= NOW() - INTERVAL '7 days'`
       );
 
       // Top users

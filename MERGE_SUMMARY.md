@@ -136,7 +136,7 @@ npm run build:frontend   # Build frontend only
 ## Features Included
 
 ✅ User authentication with 42 OAuth  
-✅ Role-based access (Poolers, Masters, Admins)  
+✅ Role-based access (Bots, Masters, Admins)  
 ✅ Project management  
 ✅ Submission workflow  
 ✅ Star-based scoring  

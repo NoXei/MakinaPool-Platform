@@ -9,15 +9,25 @@ export class ProjectsController {
       const query = `
         SELECT 
           p.*,
-          CASE 
-            WHEN s.status IS NULL THEN 'not_submitted'
-            ELSE s.status
-          END as user_status,
-          s.stars_earned,
-          s.submission_date,
-          s.validation_date
+          COALESCE(
+            (SELECT ms.status 
+             FROM module_subscriptions ms
+             JOIN modules m ON ms.module_id = m.id
+             WHERE m.project_id = p.id 
+             AND ms.user_id = $1
+             ORDER BY ms.subscribed_at DESC
+             LIMIT 1
+            ), 
+            'not_submitted'
+          ) as user_status,
+          (SELECT COUNT(*) 
+           FROM modules m
+           JOIN module_subscriptions ms ON ms.module_id = m.id
+           WHERE m.project_id = p.id 
+           AND ms.user_id = $1 
+           AND ms.status = 'validated'
+          ) as stars_earned
         FROM projects p
-        LEFT JOIN submissions s ON p.id = s.project_id AND s.user_id = $1
         ORDER BY p.created_at DESC
       `;
       
@@ -37,17 +47,26 @@ export class ProjectsController {
       const query = `
         SELECT 
           p.*,
-          CASE 
-            WHEN s.status IS NULL THEN 'not_submitted'
-            ELSE s.status
-          END as user_status,
-          s.stars_earned,
-          s.submission_date,
-          s.validation_date,
-          s.feedback,
+          COALESCE(
+            (SELECT ms.status 
+             FROM module_subscriptions ms
+             JOIN modules m ON ms.module_id = m.id
+             WHERE m.project_id = p.id 
+             AND ms.user_id = $1
+             ORDER BY ms.subscribed_at DESC
+             LIMIT 1
+            ), 
+            'not_submitted'
+          ) as user_status,
+          (SELECT COUNT(*) 
+           FROM modules m
+           JOIN module_subscriptions ms ON ms.module_id = m.id
+           WHERE m.project_id = p.id 
+           AND ms.user_id = $1 
+           AND ms.status = 'validated'
+          ) as stars_earned,
           u.display_name as creator_name
         FROM projects p
-        LEFT JOIN submissions s ON p.id = s.project_id AND s.user_id = $1
         LEFT JOIN users u ON p.created_by = u.id
         WHERE p.id = $2
       `;

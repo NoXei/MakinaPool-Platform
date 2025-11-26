@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export interface User {
   id: string;
@@ -8,6 +8,7 @@ export interface User {
   avatar_url: string;
   stars: number;
   role: 'user' | 'master' | 'admin';
+  first_login_completed: boolean;
 }
 
 export interface AuthResponse {
@@ -120,36 +121,88 @@ class ApiClient {
   }
 
   // Submissions endpoints
-  async getSubmissions(): Promise<any> {
+  async getModuleSubmissions(): Promise<any> {
+    return this.request('/submissions/modules');
+  }
+
+  async getProjectSubmissions(): Promise<any> {
+    return this.request('/submissions/projects');
+  }
+
+  async getAllSubmissions(): Promise<any> {
     return this.request('/submissions');
-  }
-
-  async submitProject(projectId: string): Promise<any> {
-    return this.request('/submissions', {
-      method: 'POST',
-      body: JSON.stringify({ project_id: projectId }),
-    });
-  }
-
-  async getMySubmissions(): Promise<any> {
-    return this.request('/submissions/my');
   }
 
   async getPendingSubmissions(): Promise<any> {
     return this.request('/submissions/pending');
   }
 
-  async validateSubmission(submissionId: string, starsEarned: number, feedback?: string): Promise<any> {
-    return this.request(`/submissions/${submissionId}/validate`, {
+  async validateModule(moduleId: string, passed: boolean, feedback?: string): Promise<any> {
+    return this.request(`/submissions/modules/${moduleId}/validate`, {
       method: 'POST',
-      body: JSON.stringify({ stars_earned: starsEarned, feedback }),
+      body: JSON.stringify({ passed, feedback }),
     });
   }
 
-  async rejectSubmission(submissionId: string, feedback: string): Promise<any> {
-    return this.request(`/submissions/${submissionId}/reject`, {
+  async validateProject(projectId: string, passed: boolean, feedback?: string): Promise<any> {
+    return this.request(`/submissions/projects/${projectId}/validate`, {
       method: 'POST',
-      body: JSON.stringify({ feedback }),
+      body: JSON.stringify({ passed, feedback }),
+    });
+  }
+
+  // Modules endpoints
+  async getProjectModules(projectId: string): Promise<any> {
+    return this.request(`/projects/${projectId}/modules`);
+  }
+
+  async subscribeToModule(moduleId: string): Promise<any> {
+    return this.request(`/modules/${moduleId}/subscribe`, {
+      method: 'POST',
+    });
+  }
+
+  async unsubscribeFromModule(moduleId: string): Promise<any> {
+    return this.request(`/modules/${moduleId}/unsubscribe`, {
+      method: 'POST',
+    });
+  }
+
+  async submitModule(moduleId: string): Promise<any> {
+    return this.request(`/modules/${moduleId}/submit`, {
+      method: 'POST',
+    });
+  }
+
+  async fileEmptySubmission(moduleId: string): Promise<any> {
+    return this.request(`/modules/${moduleId}/file-empty`, {
+      method: 'POST',
+    });
+  }
+
+  async forceUnsubscribe(moduleId: string, userId: string): Promise<any> {
+    return this.request(`/modules/${moduleId}/subscription/${userId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async updateModule(moduleId: string, moduleData: any): Promise<any> {
+    return this.request(`/modules/${moduleId}`, {
+      method: 'PUT',
+      body: JSON.stringify(moduleData),
+    });
+  }
+
+  async createModule(projectId: string, moduleData: any): Promise<any> {
+    return this.request(`/projects/${projectId}/modules`, {
+      method: 'POST',
+      body: JSON.stringify(moduleData),
+    });
+  }
+
+  async deleteModule(moduleId: string): Promise<any> {
+    return this.request(`/modules/${moduleId}`, {
+      method: 'DELETE',
     });
   }
 
@@ -193,8 +246,10 @@ class ApiClient {
     });
   }
 
-  async getAllSubmissions(): Promise<any> {
-    return this.request('/submissions');
+  async completeFirstLogin(): Promise<{ success: boolean }> {
+    return this.request('/auth/complete-first-login', {
+      method: 'POST',
+    });
   }
 }
 

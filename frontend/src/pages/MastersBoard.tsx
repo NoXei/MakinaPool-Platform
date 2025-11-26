@@ -1,72 +1,134 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle, XCircle, MessageSquare, Loader2 } from "lucide-react";
+import { ArrowLeft, CheckCircle, XCircle, MessageSquare, Loader2, Users, ClipboardCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const MastersBoard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [moduleSubmissions, setModuleSubmissions] = useState<any[]>([]);
+  const [projectSubmissions, setProjectSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [feedback, setFeedback] = useState<Record<string, string>>({});
+  const [moduleFeedback, setModuleFeedback] = useState<Record<string, { passed: boolean; feedback: string }>>({});
+  const [projectFeedback, setProjectFeedback] = useState<Record<string, { passed: boolean; feedback: string }>>({});
   const [processing, setProcessing] = useState<Record<string, boolean>>({});
+  const [activeTab, setActiveTab] = useState<string>("modules");
 
   useEffect(() => {
-    fetchPendingSubmissions();
+    fetchSubmissions();
   }, []);
 
-  const fetchPendingSubmissions = async () => {
+  const fetchSubmissions = async () => {
     try {
-      const data = await apiClient.getPendingSubmissions();
-      setSubmissions(data.submissions || []);
+      const [modulesData, projectsData] = await Promise.all([
+        apiClient.getModuleSubmissions(),
+        apiClient.getProjectSubmissions()
+      ]);
+      
+      setModuleSubmissions(modulesData.submissions || []);
+      setProjectSubmissions(projectsData.submissions || []);
+      
+      // Initialize feedback for modules
+      const initialModuleFeedback: Record<string, { passed: boolean; feedback: string }> = {};
+      (modulesData.submissions || []).forEach((sub: any) => {
+        initialModuleFeedback[sub.module_id] = { passed: true, feedback: '' };
+      });
+      setModuleFeedback(initialModuleFeedback);
+
+      // Initialize feedback for projects
+      const initialProjectFeedback: Record<string, { passed: boolean; feedback: string }> = {};
+      (projectsData.submissions || []).forEach((sub: any) => {
+        initialProjectFeedback[sub.project_id] = { passed: true, feedback: '' };
+      });
+      setProjectFeedback(initialProjectFeedback);
     } catch (error: any) {
       console.error('Failed to fetch submissions:', error);
-      toast.error('Failed to load pending submissions');
+      toast.error('Failed to load submissions');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleValidate = async (id: string, starReward: number) => {
-    setProcessing({ ...processing, [id]: true });
+  const handleModuleValidation = async (moduleId: string) => {
+    const feedback = moduleFeedback[moduleId];
+    
+    if (!feedback.passed && !feedback.feedback.trim()) {
+      toast.error('Please provide feedback for rejection');
+      return;
+    }
+
+    setProcessing({ ...processing, [moduleId]: true });
     try {
-      await apiClient.validateSubmission(id, starReward, feedback[id]);
-      toast.success("Project validated successfully!");
-      setFeedback({ ...feedback, [id]: "" });
-      // Refresh the list
-      await fetchPendingSubmissions();
+      await apiClient.validateModule(moduleId, feedback.passed, feedback.feedback);
+      
+      if (feedback.passed) {
+        toast.success('Module validated! User earned 1 star ⭐');
+      } else {
+        toast.success('Module rejected. User has 2-day timeout before resubmission.');
+      }
+      
+      await fetchSubmissions();
     } catch (error: any) {
-      console.error('Failed to validate submission:', error);
-      toast.error(error.message || 'Failed to validate submission');
+      console.error('Failed to validate module:', error);
+      toast.error(error.message || 'Failed to validate module');
     } finally {
-      setProcessing({ ...processing, [id]: false });
+      setProcessing({ ...processing, [moduleId]: false });
     }
   };
 
-  const handleReject = async (id: string) => {
-    if (!feedback[id] || feedback[id].trim() === "") {
-      toast.error("Please provide feedback before rejecting");
+  const handleProjectValidation = async (projectId: string) => {
+    const feedback = projectFeedback[projectId];
+    
+    if (!feedback.passed && !feedback.feedback.trim()) {
+      toast.error('Please provide feedback for rejection');
       return;
     }
-    setProcessing({ ...processing, [id]: true });
+
+    setProcessing({ ...processing, [projectId]: true });
     try {
-      await apiClient.rejectSubmission(id, feedback[id]);
-      toast.success("Project rejected with feedback");
-      setFeedback({ ...feedback, [id]: "" });
-      // Refresh the list
-      await fetchPendingSubmissions();
+      await apiClient.validateProject(projectId, feedback.passed, feedback.feedback);
+      
+      if (feedback.passed) {
+        toast.success('Project showcase validated! Team succeeded. 🎉');
+      } else {
+        toast.success('Project showcase rejected. Team can resubmit after improvements.');
+      }
+      
+      await fetchSubmissions();
     } catch (error: any) {
-      console.error('Failed to reject submission:', error);
-      toast.error(error.message || 'Failed to reject submission');
+      console.error('Failed to validate project:', error);
+      toast.error(error.message || 'Failed to validate project');
     } finally {
-      setProcessing({ ...processing, [id]: false });
+      setProcessing({ ...processing, [projectId]: false });
     }
+  };
+
+  const toggleModulePass = (moduleId: string) => {
+    setModuleFeedback(prev => ({
+      ...prev,
+      [moduleId]: {
+        ...prev[moduleId],
+        passed: !prev[moduleId].passed
+      }
+    }));
+  };
+
+  const toggleProjectPass = (projectId: string) => {
+    setProjectFeedback(prev => ({
+      ...prev,
+      [projectId]: {
+        ...prev[projectId],
+        passed: !prev[projectId].passed
+      }
+    }));
   };
 
   return (
@@ -77,7 +139,10 @@ const MastersBoard = () => {
             <div>
               <h1 className="text-2xl font-bold">Masters Board</h1>
               <p className="text-sm text-muted-foreground">
-                {loading ? 'Loading...' : `${submissions.length} pending validation${submissions.length !== 1 ? 's' : ''}`}
+                {loading ? 'Loading...' : 
+                  `${moduleSubmissions.length} module${moduleSubmissions.length !== 1 ? 's' : ''} • ` +
+                  `${projectSubmissions.length} project${projectSubmissions.length !== 1 ? 's' : ''} pending`
+                }
               </p>
             </div>
             <div className="flex gap-2">
@@ -97,98 +162,241 @@ const MastersBoard = () => {
       </header>
 
       <main className="container mx-auto px-6 py-8">
-        <div className="max-w-4xl mx-auto space-y-6">
-          {loading ? (
-            <div className="flex justify-center py-12">
-              <Loader2 className="w-16 h-16 animate-spin" />
-            </div>
-          ) : submissions.length === 0 ? (
-            <Card className="glass">
-              <CardContent className="py-16 text-center">
-                <CheckCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="text-xl font-semibold mb-2">All caught up!</h3>
-                <p className="text-muted-foreground">
-                  No pending validations at the moment.
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            submissions.map((submission) => {
-              const userInitials = submission.user_name
-                ?.split(" ")
-                .map((n: string) => n[0])
-                .join("")
-                .toUpperCase() || submission.user_login?.substring(0, 2).toUpperCase() || "?";
+        <div className="max-w-6xl mx-auto">
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="modules" className="flex gap-2">
+                <ClipboardCheck className="w-4 h-4" />
+                Module Submissions ({moduleSubmissions.length})
+              </TabsTrigger>
+              <TabsTrigger value="projects" className="flex gap-2">
+                <Users className="w-4 h-4" />
+                Project Showcases ({projectSubmissions.length})
+              </TabsTrigger>
+            </TabsList>
 
-              return (
-                <Card key={submission.id} className="border-2">
-                  <CardHeader>
-                    <div className="flex items-center gap-4">
-                      <Avatar className="w-12 h-12 border-2 border-border">
-                        <AvatarImage src={submission.user_avatar} />
-                        <AvatarFallback className="bg-primary text-primary-foreground">
-                          {userInitials}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <CardTitle className="text-xl">{submission.project_title}</CardTitle>
-                        <CardDescription>
-                          Submitted by {submission.user_name || submission.user_login} • {new Date(submission.submission_date).toLocaleString()}
-                        </CardDescription>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm text-muted-foreground">Reward</div>
-                        <div className="text-lg font-bold">⭐ {submission.star_reward}</div>
-                      </div>
-                    </div>
-                  </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block flex items-center gap-2">
-                      <MessageSquare className="w-4 h-4" />
-                      Feedback
-                    </label>
-                    <Textarea
-                      placeholder="Provide feedback for the student..."
-                      value={feedback[submission.id] || ""}
-                      onChange={(e) =>
-                        setFeedback({ ...feedback, [submission.id]: e.target.value })
-                      }
-                      className="min-h-[100px]"
-                    />
-                  </div>
-                  <div className="flex gap-3">
-                    <Button
-                      onClick={() => handleValidate(submission.id, submission.star_reward)}
-                      className="flex-1 bg-success hover:bg-success/90"
-                      disabled={processing[submission.id]}
-                    >
-                      {processing[submission.id] ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      ) : (
-                        <CheckCircle className="w-4 h-4 mr-2" />
-                      )}
-                      Validate
-                    </Button>
-                    <Button
-                      onClick={() => handleReject(submission.id)}
-                      variant="destructive"
-                      className="flex-1"
-                      disabled={processing[submission.id]}
-                    >
-                      {processing[submission.id] ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      ) : (
-                        <XCircle className="w-4 h-4 mr-2" />
-                      )}
-                      Reject
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-              );
-            })
-          )}
+            <TabsContent value="modules" className="space-y-6">
+              {loading ? (
+                <div className="flex justify-center py-12">
+                  <Loader2 className="w-16 h-16 animate-spin" />
+                </div>
+              ) : moduleSubmissions.length === 0 ? (
+                <Card className="glass">
+                  <CardContent className="py-16 text-center">
+                    <CheckCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-xl font-semibold mb-2">No pending module submissions</h3>
+                    <p className="text-muted-foreground">
+                      All individual modules have been validated.
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                moduleSubmissions.map((submission) => {
+                  const feedback = moduleFeedback[submission.module_id] || { passed: true, feedback: '' };
+                  const userInitials = submission.user_name
+                    ?.split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .toUpperCase() || submission.user_login?.substring(0, 2).toUpperCase() || "?";
+
+                  return (
+                    <Card key={submission.module_id} className="border-2">
+                      <CardHeader>
+                        <div className="flex items-center gap-4">
+                          <Avatar className="w-16 h-16 border-2 border-border">
+                            <AvatarImage src={submission.user_avatar} />
+                            <AvatarFallback className="bg-primary/10 text-xl">
+                              {userInitials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="font-mono text-sm text-muted-foreground">
+                                #{submission.display_order}
+                              </span>
+                              <CardTitle className="text-xl">{submission.module_title}</CardTitle>
+                            </div>
+                            <CardDescription>
+                              By {submission.user_name || submission.user_login} •
+                              Project: {submission.project_title}
+                            </CardDescription>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Submitted {new Date(submission.submitted_at).toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm text-muted-foreground">Reward</div>
+                            <div className="text-2xl font-bold">⭐ 1 star</div>
+                          </div>
+                        </div>
+                      </CardHeader>
+
+                      <CardContent className="space-y-4">
+                        <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
+                          <Button
+                            variant={feedback.passed ? "default" : "outline"}
+                            onClick={() => toggleModulePass(submission.module_id)}
+                            className="flex-1"
+                          >
+                            <CheckCircle className="w-4 h-4 mr-2" />
+                            Pass
+                          </Button>
+                          <Button
+                            variant={!feedback.passed ? "destructive" : "outline"}
+                            onClick={() => toggleModulePass(submission.module_id)}
+                            className="flex-1"
+                          >
+                            <XCircle className="w-4 h-4 mr-2" />
+                            Reject
+                          </Button>
+                        </div>
+
+                        <div>
+                          <label className="text-sm font-medium mb-2 block">
+                            Feedback {!feedback.passed && <span className="text-destructive">*</span>}
+                          </label>
+                          <Textarea
+                            placeholder={feedback.passed ? "Optional feedback..." : "Required feedback for rejection..."}
+                            value={feedback.feedback}
+                            onChange={(e) => setModuleFeedback(prev => ({
+                              ...prev,
+                              [submission.module_id]: { ...prev[submission.module_id], feedback: e.target.value }
+                            }))}
+                            className="min-h-[100px]"
+                          />
+                        </div>
+
+                        <Button
+                          onClick={() => handleModuleValidation(submission.module_id)}
+                          className="w-full h-12 text-lg"
+                          disabled={processing[submission.module_id]}
+                        >
+                          {processing[submission.module_id] ? (
+                            <>
+                              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                              Validating...
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle className="w-5 h-5 mr-2" />
+                              Submit Validation
+                            </>
+                          )}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  );
+                })
+              )}
+            </TabsContent>
+
+            <TabsContent value="projects" className="space-y-6">
+              {loading ? (
+                <div className="flex justify-center py-12">
+                  <Loader2 className="w-16 h-16 animate-spin" />
+                </div>
+              ) : projectSubmissions.length === 0 ? (
+                <Card className="glass">
+                  <CardContent className="py-16 text-center">
+                    <Users className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-xl font-semibold mb-2">No project showcases pending</h3>
+                    <p className="text-muted-foreground">
+                      Project showcases appear here after all 6 modules are validated.
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                projectSubmissions.map((submission) => {
+                  const feedback = projectFeedback[submission.project_id] || { passed: true, feedback: '' };
+
+                  return (
+                    <Card key={submission.project_id} className="border-2">
+                      <CardHeader>
+                        <div className="flex items-center gap-4">
+                          <Users className="w-16 h-16 text-primary p-3 bg-primary/10 rounded-lg" />
+                          <div className="flex-1">
+                            <CardTitle className="text-2xl">{submission.project_title}</CardTitle>
+                            <CardDescription>
+                              Category: <span className="capitalize">{submission.category}</span> • 
+                              All 6 modules validated
+                            </CardDescription>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Submitted {new Date(submission.submitted_at).toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                      </CardHeader>
+
+                      <CardContent className="space-y-4">
+                        <div className="bg-muted p-4 rounded-lg">
+                          <h4 className="font-semibold mb-2">Team Members</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {submission.team_members?.map((member: any) => (
+                              <Badge key={member.user_id} variant="secondary" className="text-sm">
+                                {member.user_name || member.user_login} ({member.module_title})
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
+                          <Button
+                            variant={feedback.passed ? "default" : "outline"}
+                            onClick={() => toggleProjectPass(submission.project_id)}
+                            className="flex-1"
+                          >
+                            <CheckCircle className="w-4 h-4 mr-2" />
+                            Pass Showcase
+                          </Button>
+                          <Button
+                            variant={!feedback.passed ? "destructive" : "outline"}
+                            onClick={() => toggleProjectPass(submission.project_id)}
+                            className="flex-1"
+                          >
+                            <XCircle className="w-4 h-4 mr-2" />
+                            Reject Showcase
+                          </Button>
+                        </div>
+
+                        <div>
+                          <label className="text-sm font-medium mb-2 block">
+                            Feedback {!feedback.passed && <span className="text-destructive">*</span>}
+                          </label>
+                          <Textarea
+                            placeholder={feedback.passed ? "Optional feedback on the integrated project..." : "Required feedback for rejection..."}
+                            value={feedback.feedback}
+                            onChange={(e) => setProjectFeedback(prev => ({
+                              ...prev,
+                              [submission.project_id]: { ...prev[submission.project_id], feedback: e.target.value }
+                            }))}
+                            className="min-h-[100px]"
+                          />
+                        </div>
+
+                        <Button
+                          onClick={() => handleProjectValidation(submission.project_id)}
+                          className="w-full h-12 text-lg"
+                          disabled={processing[submission.project_id]}
+                        >
+                          {processing[submission.project_id] ? (
+                            <>
+                              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                              Validating...
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle className="w-5 h-5 mr-2" />
+                              Submit Validation
+                            </>
+                          )}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  );
+                })
+              )}
+            </TabsContent>
+          </Tabs>
         </div>
       </main>
     </div>

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 interface ProjectCardProps {
   id: string;
   title: string;
-  status: "not_submitted" | "submitted" | "validated" | "rejected";
+  status: "not_submitted" | "subscribed" | "submitted" | "validated" | "rejected";
   description?: string;
   feedback?: string;
 }

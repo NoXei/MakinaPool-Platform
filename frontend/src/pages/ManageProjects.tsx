@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Loader2, Plus, Edit, Trash2, Star } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, Edit, Trash2, Star, X } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -53,6 +53,7 @@ const ManageProjects = () => {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [projectModules, setProjectModules] = useState<any[]>([]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -85,6 +86,7 @@ const ManageProjects = () => {
       subject_markdown: "",
       star_reward: 0,
     });
+    setProjectModules([]);
     setDialogOpen(true);
   };
 
@@ -96,12 +98,55 @@ const ManageProjects = () => {
       subject_markdown: project.subject_markdown || "",
       star_reward: project.star_reward,
     });
+    // Load modules for this project so admin can edit module descriptions
+    apiClient.getProjectModules(project.id)
+      .then((res) => {
+        setProjectModules(res.modules || []);
+      })
+      .catch((err) => {
+        console.error('Failed to load project modules:', err);
+        toast.error('Failed to load project modules');
+        setProjectModules([]);
+      });
     setDialogOpen(true);
   };
 
   const openDeleteDialog = (project: Project) => {
     setDeletingProject(project);
     setDeleteDialogOpen(true);
+  };
+
+  const handleAddModule = () => {
+    const newModule = {
+      id: `temp-${Date.now()}`,
+      title: '',
+      description_markdown: '# Module Title\n\nModule description here...',
+      display_order: projectModules.length + 1,
+      isNew: true,
+    };
+    setProjectModules([...projectModules, newModule]);
+  };
+
+  const handleDeleteModule = (moduleId: string) => {
+    setProjectModules((prev) =>
+      prev.map((mod) =>
+        mod.id === moduleId ? { ...mod, isDeleted: true } : mod
+      )
+    );
+  };
+
+  const handleUpdateModuleTitle = (moduleId: string, title: string) => {
+    setProjectModules((prev) =>
+      prev.map((mod) => (mod.id === moduleId ? { ...mod, title } : mod))
+    );
+  };
+
+  const handleUpdateModuleMarkdown = (moduleId: string, markdown: string) => {
+    setProjectModules((prev) =>
+      prev.map((mod) =>
+        mod.id === moduleId ? { ...mod, description_markdown: markdown } : mod
+      )
+    );
   };
 
   const handleSubmit = async () => {
@@ -112,13 +157,45 @@ const ManageProjects = () => {
 
     setSubmitting(true);
     try {
+      let projectId = editingProject?.id;
+
       if (editingProject) {
         await apiClient.updateProject(editingProject.id, formData);
         toast.success('Project updated successfully!');
       } else {
-        await apiClient.createProject(formData);
+        const result = await apiClient.createProject(formData);
+        projectId = result.project.id;
         toast.success('Project created successfully!');
       }
+
+      // Handle module operations (create, update, delete)
+      if (projectId && projectModules.length > 0) {
+        for (const mod of projectModules) {
+          try {
+            if (mod.isNew) {
+              // Create new module
+              await apiClient.createModule(projectId, {
+                title: mod.title,
+                description_markdown: mod.description_markdown,
+                display_order: mod.display_order,
+              });
+            } else if (mod.isDeleted) {
+              // Delete module
+              await apiClient.deleteModule(mod.id);
+            } else {
+              // Update existing module
+              await apiClient.updateModule(mod.id, { 
+                title: mod.title,
+                description_markdown: mod.description_markdown 
+              });
+            }
+          } catch (err) {
+            console.error(`Failed to process module ${mod.title}:`, err);
+            // Continue with other modules
+          }
+        }
+      }
+
       setDialogOpen(false);
       await fetchProjects();
     } catch (error: any) {
@@ -191,7 +268,7 @@ const ManageProjects = () => {
             <Card className="border-2">
               <CardHeader>
                 <CardTitle className="text-2xl">All Projects</CardTitle>
-                <CardDescription>Manage projects for the pool platform</CardDescription>
+                <CardDescription>Manage projects for the Makina-Master Integration Platform</CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -256,7 +333,9 @@ const ManageProjects = () => {
           <DialogHeader>
             <DialogTitle>{editingProject ? 'Edit Project' : 'Create New Project'}</DialogTitle>
             <DialogDescription>
-              {editingProject ? 'Update project details' : 'Add a new project to the platform'}
+              {editingProject
+                ? 'Update project details and module descriptions'
+                : 'Add a new project to the platform'}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -299,6 +378,68 @@ const ManageProjects = () => {
                 rows={10}
                 className="font-mono text-sm"
               />
+            </div>
+
+            {/* Module Management Section */}
+            <div className="grid gap-2 border-t pt-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-lg font-semibold">Modules</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddModule}
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  Add Module
+                </Button>
+              </div>
+
+              {projectModules.filter((mod) => !mod.isDeleted).length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  No modules yet. Click "Add Module" to create one.
+                </p>
+              )}
+
+              <div className="grid gap-4">
+                {projectModules
+                  .filter((mod) => !mod.isDeleted)
+                  .map((mod, index) => (
+                    <div key={mod.id} className="border rounded-lg p-4 grid gap-3">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1 grid gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-mono text-muted-foreground">
+                              #{index + 1}
+                            </span>
+                            <Input
+                              value={mod.title}
+                              onChange={(e) => handleUpdateModuleTitle(mod.id, e.target.value)}
+                              placeholder="Module title..."
+                              className="flex-1"
+                            />
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteModule(mod.id)}
+                          className="ml-2"
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      <Textarea
+                        value={mod.description_markdown}
+                        onChange={(e) => handleUpdateModuleMarkdown(mod.id, e.target.value)}
+                        rows={6}
+                        className="font-mono text-sm"
+                        placeholder="Module markdown content..."
+                      />
+                    </div>
+                  ))}
+              </div>
             </div>
           </div>
           <DialogFooter>

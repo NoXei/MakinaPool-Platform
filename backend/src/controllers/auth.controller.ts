@@ -18,10 +18,11 @@ export class AuthController {
         return;
       }
 
-      // Find user by username (stored in display_name for local accounts)
+      // Find user by login42 for local accounts (format: local:username)
+      const login42 = username.startsWith('local:') ? username : `local:${username}`;
       const result = await pool.query(
-        'SELECT * FROM users WHERE display_name = $1 AND login42 LIKE $2',
-        [username, 'local:%']
+        'SELECT * FROM users WHERE login42 = $1',
+        [login42]
       );
 
       if (result.rows.length === 0) {
@@ -62,6 +63,7 @@ export class AuthController {
           avatar_url: user.avatar_url,
           stars: user.stars,
           role: user.role,
+          first_login_completed: user.first_login_completed || false,
         },
       });
     } catch (error) {
@@ -210,7 +212,7 @@ export class AuthController {
       }
 
       const result = await pool.query(
-        'SELECT id, login42, display_name, email, avatar_url, stars, role, created_at FROM users WHERE id = $1',
+        'SELECT id, login42, display_name, email, avatar_url, stars, role, first_login_completed, created_at FROM users WHERE id = $1',
         [req.user.userId]
       );
 
@@ -223,6 +225,25 @@ export class AuthController {
     } catch (error) {
       console.error('Me error:', error);
       res.status(500).json({ error: 'Failed to get user info' });
+    }
+  }
+
+  async completeFirstLogin(req: Request, res: Response): Promise<void> {
+    try {
+      if (!req.user) {
+        res.status(401).json({ error: 'Not authenticated' });
+        return;
+      }
+
+      await pool.query(
+        'UPDATE users SET first_login_completed = TRUE WHERE id = $1',
+        [req.user.userId]
+      );
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Complete first login error:', error);
+      res.status(500).json({ error: 'Failed to complete first login' });
     }
   }
 }

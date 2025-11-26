@@ -1,7 +1,7 @@
 import { UserProfile } from "@/components/UserProfile";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { LogOut, Settings, Users, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
@@ -10,19 +10,21 @@ import { toast } from "sonner";
 
 const Home = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, isLoading, isAuthenticated, logout } = useAuth();
   const [projects, setProjects] = useState<any[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      navigate("/");
+      navigate("/login");
     }
   }, [isLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
     const fetchProjects = async () => {
       try {
+        setLoadingProjects(true);
         const data = await apiClient.getProjects();
         setProjects(data.projects);
       } catch (error: any) {
@@ -36,7 +38,7 @@ const Home = () => {
     if (user) {
       fetchProjects();
     }
-  }, [user]);
+  }, [user, location.key]);
 
   const handleLogout = () => {
     logout();
@@ -58,7 +60,7 @@ const Home = () => {
       <header className="bg-card border-b sticky top-0 z-50">
         <div className="container mx-auto px-6 py-4">
           <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-bold">MakinaMasters Integration Pool</h1>
+            <h1 className="text-2xl font-bold">Makina-Bot-Camp</h1>
             <div className="flex gap-2">
               {userRole === "admin" && (
                 <Button
@@ -100,7 +102,7 @@ const Home = () => {
               name={user.display_name} 
               avatar={user.avatar_url}
               stars={user.stars} 
-              role={user.role === 'user' ? 'pooler' : user.role} 
+              role={user.role === 'user' ? 'bot' : user.role} 
             />
           </div>
 

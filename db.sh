@@ -1,5 +1,5 @@
 #!/bin/bash
-# Database Management Script for MakinaPool Platform
+# Database Management Script for Makina-Master Integration Platform
 
 set -e
 

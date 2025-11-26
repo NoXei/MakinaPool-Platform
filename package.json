@@ -1,7 +1,7 @@
 {
-  "name": "42-pool-platform",
+  "name": "makina-master-integration-platform",
   "version": "1.0.0",
-  "description": "Full-stack 42 Pool Platform - Student evaluation system for 42 school",
+  "description": "Makina-Master Integration Platform - Student evaluation system for 42 school",
   "private": true,
   "workspaces": [
     "backend",

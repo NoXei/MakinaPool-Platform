@@ -236,7 +236,7 @@ UPDATE users SET role = 'master' WHERE login42 = 'master_login42';
 ## Features
 
 ### User Roles
-- **Poolers**: Submit projects and earn stars
+- **Bots**: Submit projects and earn stars
 - **Masters**: Validate/reject submissions
 - **Admins**: Full platform control
 

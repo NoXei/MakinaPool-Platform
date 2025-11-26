@@ -6,6 +6,7 @@ export interface User {
   avatar_url?: string;
   stars: number;
   role: 'user' | 'master' | 'admin';
+  first_login_completed: boolean;
   created_at: Date;
   updated_at: Date;
 }
@@ -22,30 +23,45 @@ export interface Project {
   title: string;
   description?: string;
   subject_markdown?: string;
-  star_reward: number;
   created_by?: string;
   created_at: Date;
   updated_at: Date;
+  modules?: Module[];
+  is_completed?: boolean;
 }
 
-export interface Submission {
+export interface Module {
   id: string;
-  user_id: string;
   project_id: string;
-  status: 'submitted' | 'validated' | 'rejected';
-  validated_by?: string;
-  stars_earned: number;
-  submission_date: Date;
-  validation_date?: Date;
-  feedback?: string;
+  title: string;
+  description_file_path: string;
+  star_reward: number;
+  display_order: number;
+  created_at: Date;
+  updated_at: Date;
+  description_markdown?: string;
 }
 
-export interface Feedback {
+export interface ModuleSubscription {
   id: string;
-  submission_id: string;
-  master_id: string;
-  comment: string;
-  created_at: Date;
+  module_id: string;
+  user_id: string;
+  status: 'subscribed' | 'submitted' | 'not_submitted' | 'validated' | 'rejected';
+  subscribed_at: Date;
+  submitted_at?: Date;
+  validated_at?: Date;
+  validation_feedback?: string;
+  user?: User;
+  module?: Module;
+}
+
+export interface ProjectSubmission {
+  id: string;
+  project_id: string;
+  status: 'incomplete' | 'pending_validation' | 'completed' | 'partially_completed';
+  submitted_at: Date;
+  validated_by?: string;
+  validated_at?: Date;
 }
 
 export interface OAuth42User {

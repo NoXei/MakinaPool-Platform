@@ -1,5 +1,5 @@
 #!/bin/bash
-# Project Management Script for MakinaPool Platform
+# Project Management Script for Makina-Master Integration Platform
 
 set -e
 

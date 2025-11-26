@@ -1,11 +1,11 @@
-# 42 Pool Platform
+# Makina-Master Integration Platform
 
 A modern, full-stack evaluation system for 42 school students. Built with React, TypeScript, Node.js/Express, and PostgreSQL.
 
 ## 🎯 Features
 
 ### User Roles
-- **Poolers (Users)**: Students who can submit projects and earn stars
+- **Bots (Users)**: Students who can submit projects and earn stars
 - **Masters**: Instructors who can validate/reject submissions and provide feedback
 - **Admins**: Full platform control with user management, whitelist, and analytics
 
@@ -60,7 +60,7 @@ A modern, full-stack evaluation system for 42 school students. Built with React,
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd MakinaPool-Platform
+cd Makina-Master-Integration-Platform
 
 # Configure environment
 cp .env.example .env

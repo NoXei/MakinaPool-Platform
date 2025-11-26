@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { apiClient, User } from '@/lib/api';
+import { WelcomeCard } from '@/components/WelcomeCard';
 
 interface AuthContextType {
   user: User | null;
@@ -16,6 +17,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [showWelcome, setShowWelcome] = useState(false);
 
   const refreshUser = async () => {
     try {
@@ -28,6 +30,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       const { user: userData } = await apiClient.getCurrentUser();
       setUser(userData);
+      
+      // Show welcome card if first login not completed
+      if (userData && !userData.first_login_completed) {
+        setShowWelcome(true);
+      }
+      
       return userData;
     } catch (error) {
       console.error('Failed to fetch user:', error);
@@ -61,6 +69,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const { token, user: userData } = await apiClient.loginLocal(username, password);
       apiClient.setToken(token);
       setUser(userData);
+      
+      // Show welcome card if first login not completed
+      if (userData && !userData.first_login_completed) {
+        setShowWelcome(true);
+      }
     } catch (error) {
       console.error('Local login failed:', error);
       throw error;
@@ -70,7 +83,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = () => {
     apiClient.clearToken();
     setUser(null);
+    setShowWelcome(false);
     localStorage.removeItem('oauth_state');
+  };
+
+  const handleWelcomeClose = async () => {
+    try {
+      await apiClient.completeFirstLogin();
+      setShowWelcome(false);
+      
+      // Update user state
+      if (user) {
+        setUser({ ...user, first_login_completed: true });
+      }
+    } catch (error) {
+      console.error('Failed to complete first login:', error);
+      // Still close the dialog even if API call fails
+      setShowWelcome(false);
+    }
   };
 
   return (
@@ -86,6 +116,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }}
     >
       {children}
+      {user && showWelcome && (
+        <WelcomeCard 
+          open={showWelcome} 
+          onClose={handleWelcomeClose}
+          userName={user.display_name || user.login42}
+        />
+      )}
     </AuthContext.Provider>
   );
 };
