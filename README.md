@@ -279,10 +279,5 @@ npm run start:frontend
 - [shadcn/ui](https://ui.shadcn.com)
 - [PostgreSQL Docs](https://www.postgresql.org/docs/)
 
-## 📄 License
 
-MIT License - See LICENSE file for details
-
----
-
-**Built for the 42 School Community**
+**Built for the 1337 coding school**
