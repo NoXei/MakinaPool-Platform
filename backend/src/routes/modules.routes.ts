@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { ModulesController } from '../controllers/modules.controller';
-import { authenticateToken, requireMaster, requireAdmin } from '../middlewares/auth';
+import { authenticateToken, requireMaster, requireAdmin, requireNonVisitor } from '../middlewares/auth';
 
 const router = Router();
 const modulesController = new ModulesController();
@@ -20,24 +20,27 @@ router.post(
   modulesController.createModule.bind(modulesController)
 );
 
-// Subscribe to a module
+// Subscribe to a module (visitors cannot subscribe)
 router.post(
   '/modules/:module_id/subscribe',
   authenticateToken,
+  requireNonVisitor,
   modulesController.subscribeToModule.bind(modulesController)
 );
 
-// Unsubscribe from a module (12-hour grace period enforced)
+// Unsubscribe from a module (visitors cannot unsubscribe)
 router.post(
   '/modules/:module_id/unsubscribe',
   authenticateToken,
+  requireNonVisitor,
   modulesController.unsubscribeFromModule.bind(modulesController)
 );
 
-// Submit a module
+// Submit a module (visitors cannot submit)
 router.post(
   '/modules/:module_id/submit',
   authenticateToken,
+  requireNonVisitor,
   modulesController.submitModule.bind(modulesController)
 );
 

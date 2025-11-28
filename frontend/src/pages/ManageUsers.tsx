@@ -206,6 +206,8 @@ const ManageUsers = () => {
         return 'destructive';
       case 'master':
         return 'default';
+      case 'visitor':
+        return 'outline';
       default:
         return 'secondary';
     }
@@ -333,6 +335,7 @@ const ManageUsers = () => {
                                 </SelectValue>
                               </SelectTrigger>
                               <SelectContent>
+                                <SelectItem value="visitor">Visitor</SelectItem>
                                 <SelectItem value="user">User</SelectItem>
                                 <SelectItem value="master">Master</SelectItem>
                                 <SelectItem value="admin">Admin</SelectItem>
@@ -708,7 +711,7 @@ const ManageUsers = () => {
               <Label htmlFor="reason">Reason (optional)</Label>
               <Textarea
                 id="reason"
-                placeholder="Explain why this user is being blocked..."
+                placeholder="Come to bocal."
                 value={blockReason}
                 onChange={(e) => setBlockReason(e.target.value)}
                 rows={3}

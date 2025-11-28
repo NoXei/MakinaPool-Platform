@@ -1,6 +1,6 @@
-# Makina-Master Integration Platform - Docker Guide
+# Makina-Masters Integration Platform - Docker Guide
 
-Complete guide for running the entire Makina-Master Integration Platform with Docker.
+Complete guide for running the entire Makina-Masters Integration Platform with Docker.
 
 ## 🚀 Quick Start
 

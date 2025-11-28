@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(255),
     avatar_url TEXT,
     stars INTEGER DEFAULT 0,
-    role VARCHAR(20) DEFAULT 'user' CHECK (role IN ('user', 'master', 'admin')),
+    role VARCHAR(20) DEFAULT 'visitor' CHECK (role IN ('visitor', 'user', 'master', 'admin')),
     first_login_completed BOOLEAN DEFAULT FALSE,
     is_blocked BOOLEAN DEFAULT FALSE,
     blocked_until TIMESTAMP,

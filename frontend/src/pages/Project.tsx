@@ -3,12 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ModuleCard } from "@/components/ModuleCard";
 import { ProjectTeamStatus } from "@/components/ProjectTeamStatus";
-import { ArrowLeft, Loader2, Users } from "lucide-react";
+import { ArrowLeft, Loader2, Users, BookOpen } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import ReactMarkdown from "react-markdown";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -159,10 +160,13 @@ const Project = () => {
           onConfirm: confirmSubscribe
         };
       case 'unsubscribe':
+        const isRejected = module?.subscription?.status === 'rejected';
         return {
-          title: 'Unsubscribe from Module',
-          description: `Are you sure you want to unsubscribe from "${module?.title}"? This action cannot be undone and the module will become available to other users.`,
-          confirmText: 'Unsubscribe',
+          title: isRejected ? 'Give Up Module' : 'Unsubscribe from Module',
+          description: isRejected 
+            ? `Are you sure you want to give up on "${module?.title}"? Your rejection feedback and progress will be lost, and the module will become available to other users. You may subscribe to a different module after this.`
+            : `Are you sure you want to unsubscribe from "${module?.title}"? This action cannot be undone and the module will become available to other users.`,
+          confirmText: isRejected ? 'Yes, Give Up' : 'Unsubscribe',
           onConfirm: confirmUnsubscribe
         };
       case 'submit':
@@ -209,26 +213,48 @@ const Project = () => {
           {/* Project Documentation */}
           <Card className="border-2">
             <CardContent className="p-0">
-              <div className="bg-muted px-6 py-4 border-b border-border">
+              <div className="bg-muted px-6 py-4 border-b border-border flex items-center gap-2">
+                <BookOpen className="w-5 h-5" />
                 <h2 className="text-xl font-bold">Project Overview</h2>
               </div>
               <ScrollArea className="h-[600px]">
-                <div className="p-6 prose prose-slate max-w-none dark:prose-invert">
-                  <p className="text-muted-foreground">
-                    {project.description || 'No project overview available.'}
-                  </p>
-                  <div className="mt-6">
-                    <h3>Team Collaboration</h3>
-                    <p>
-                      This project requires a team of 6 members. Each member should subscribe to one module
-                      and complete it. All 6 modules must be submitted before the project can be validated.
-                    </p>
-                    <h3>Validation Process</h3>
-                    <p>
-                      Once all modules are submitted, a master will review and validate each module individually.
-                      Each validated module earns 1 star for the contributor.
-                    </p>
-                  </div>
+                <div className="p-6">
+                  {project.subject_markdown ? (
+                    <div className="prose prose-slate dark:prose-invert max-w-none
+                      prose-headings:font-bold prose-headings:text-foreground
+                      prose-h1:text-3xl prose-h1:mb-6 prose-h1:border-b prose-h1:pb-4
+                      prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4
+                      prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-3
+                      prose-p:text-muted-foreground prose-p:leading-relaxed
+                      prose-li:text-muted-foreground
+                      prose-strong:text-foreground
+                      prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
+                      prose-pre:bg-muted prose-pre:border prose-pre:border-border
+                      prose-table:border-collapse prose-table:w-full
+                      prose-th:border prose-th:border-border prose-th:bg-muted prose-th:px-4 prose-th:py-2 prose-th:text-left
+                      prose-td:border prose-td:border-border prose-td:px-4 prose-td:py-2
+                      prose-hr:border-border">
+                      <ReactMarkdown>{project.subject_markdown}</ReactMarkdown>
+                    </div>
+                  ) : (
+                    <div className="prose prose-slate max-w-none dark:prose-invert">
+                      <p className="text-muted-foreground">
+                        {project.description || 'No project overview available.'}
+                      </p>
+                      <div className="mt-6">
+                        <h3>Team Collaboration</h3>
+                        <p>
+                          This project requires a team of 6 members. Each member should subscribe to one module
+                          and complete it. All 6 modules must be submitted before the project can be validated.
+                        </p>
+                        <h3>Validation Process</h3>
+                        <p>
+                          Once all modules are submitted, a master will review and validate each module individually.
+                          Each validated module earns 1 star for the contributor.
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </ScrollArea>
             </CardContent>
@@ -248,6 +274,7 @@ const Project = () => {
                   key={module.id}
                   module={module}
                   currentUserId={user?.id}
+                  userRole={user?.role}
                   onSubscribe={handleSubscribe}
                   onUnsubscribe={handleUnsubscribe}
                   onSubmit={handleSubmit}

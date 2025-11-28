@@ -173,7 +173,7 @@ export class AuthController {
         // Create new user
         const insertResult = await pool.query(
           `INSERT INTO users (login42, display_name, email, avatar_url, role)
-           VALUES ($1, $2, $3, $4, 'user')
+           VALUES ($1, $2, $3, $4, 'visitor')
            RETURNING *`,
           [
             oauth42User.login,

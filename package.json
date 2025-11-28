@@ -1,7 +1,7 @@
 {
-  "name": "makina-master-integration-platform",
+  "name": "makina-masters-integration-platform",
   "version": "1.0.0",
-  "description": "Makina-Master Integration Platform - Student evaluation system for 42 school",
+  "description": "Makina-Masters Integration Platform - Student evaluation system for 42 school",
   "private": true,
   "workspaces": [
     "backend",

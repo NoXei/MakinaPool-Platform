@@ -122,7 +122,7 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md border-2">
         <CardHeader className="text-center space-y-4">
-          <CardTitle className="text-3xl font-bold">Makina-Master Integration Platform</CardTitle>
+          <CardTitle className="text-3xl font-bold">Makina-Masters Integration Platform</CardTitle>
           <CardDescription className="text-base">
             Sign in to access the platform
           </CardDescription>

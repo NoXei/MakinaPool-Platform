@@ -32,7 +32,7 @@ export class ProjectsController {
            FROM modules m
            JOIN module_subscriptions ms ON ms.module_id = m.id
            WHERE m.project_id = p.id 
-           AND ms.status IN ('subscribed', 'submitted', 'not_submitted', 'validated')
+           AND ms.status IN ('subscribed', 'submitted', 'validated', 'rejected')
           ) as occupied_modules
         FROM projects p
         ORDER BY p.created_at DESC
@@ -77,7 +77,7 @@ export class ProjectsController {
            FROM modules m
            JOIN module_subscriptions ms ON ms.module_id = m.id
            WHERE m.project_id = p.id 
-           AND ms.status IN ('subscribed', 'submitted', 'not_submitted', 'validated')
+           AND ms.status IN ('subscribed', 'submitted', 'validated', 'rejected')
           ) as occupied_modules,
           u.display_name as creator_name
         FROM projects p

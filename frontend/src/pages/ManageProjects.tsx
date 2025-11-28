@@ -268,7 +268,7 @@ const ManageProjects = () => {
             <Card className="border-2">
               <CardHeader>
                 <CardTitle className="text-2xl">All Projects</CardTitle>
-                <CardDescription>Manage projects for the Makina-Master Integration Platform</CardDescription>
+                <CardDescription>Manage projects for the Makina-Masters Integration Platform</CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>

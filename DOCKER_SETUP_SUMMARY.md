@@ -2,7 +2,7 @@
 
 ## What Was Done
 
-The PostgreSQL database for the Makina-Master Integration Platform has been successfully containerized using Docker and Docker Compose.
+The PostgreSQL database for the Makina-Masters Integration Platform has been successfully containerized using Docker and Docker Compose.
 
 ## Files Created
 

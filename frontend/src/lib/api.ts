@@ -7,7 +7,7 @@ export interface User {
   email: string;
   avatar_url: string;
   stars: number;
-  role: 'user' | 'master' | 'admin';
+  role: 'visitor' | 'user' | 'master' | 'admin';
   first_login_completed: boolean;
   is_blocked?: boolean;
   blocked_until?: string;

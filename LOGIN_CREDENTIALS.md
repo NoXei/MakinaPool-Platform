@@ -45,7 +45,7 @@ This script will guide you through the process step-by-step.
 
 1. Go to: https://profile.intra.42.fr/oauth/applications/new
 2. Fill in the application details:
-   - **Name**: Makina-Master Integration Platform (or any name you prefer)
+   - **Name**: Makina-Masters Integration Platform (or any name you prefer)
    - **Redirect URI**: `http://localhost:3001/api/auth/callback`
    - **Scopes**: Select `public` (default)
 3. Click "Submit" to create the application

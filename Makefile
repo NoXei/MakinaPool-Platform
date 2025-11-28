@@ -2,7 +2,7 @@
 
 # Default target
 help:
-	@echo "Makina-Master Integration Platform - Docker Commands"
+	@echo "Makina-Masters Integration Platform - Docker Commands"
 	@echo ""
 	@echo "Development:"
 	@echo "  make dev           - Start development environment with hot reload"

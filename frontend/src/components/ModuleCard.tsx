@@ -14,7 +14,6 @@ import {
   DialogTitle,
 } from './ui/dialog';
 import { ScrollArea } from './ui/scroll-area';
-import { Separator } from './ui/separator';
 
 interface ModuleCardProps {
   module: {
@@ -35,6 +34,7 @@ interface ModuleCardProps {
     };
   };
   currentUserId?: string;
+  userRole?: 'visitor' | 'user' | 'master' | 'admin';
   onSubscribe?: (moduleId: string) => void;
   onUnsubscribe?: (moduleId: string) => void;
   onSubmit?: (moduleId: string) => void;
@@ -44,6 +44,7 @@ interface ModuleCardProps {
 export const ModuleCard = ({
   module,
   currentUserId,
+  userRole,
   onSubscribe,
   onUnsubscribe,
   onSubmit,
@@ -52,6 +53,7 @@ export const ModuleCard = ({
   const { subscription } = module;
   const isMySubscription = subscription?.user_id === currentUserId;
   const isAvailable = !subscription;
+  const isVisitor = userRole === 'visitor';
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const getStatusBadge = () => {
@@ -113,43 +115,59 @@ export const ModuleCard = ({
 
   // Parse markdown to extract description and sections
   const parseModuleInfo = () => {
-    if (!module.description_markdown) return { goal: '', tasks: '', hardware: '', deliverables: '', description: '' };
+    if (!module.description_markdown) return { overview: '', responsibilities: '', deliverables: '', evaluation: '', tips: '', description: '' };
     
     const lines = module.description_markdown.split('\n');
-    let goal = '';
-    let tasks = '';
-    let hardware = '';
+    let overview = '';
+    let responsibilities = '';
     let deliverables = '';
+    let evaluation = '';
+    let tips = '';
     let description = '';
     let currentSection = '';
     let foundFirstSection = false;
     
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
+      const lineLower = line.toLowerCase();
       
       // Skip the main title (starts with # Module or just #)
-      if (line.startsWith('# Module') || (line.startsWith('# ') && i === 0)) {
+      if (line.startsWith('# Module') || line.startsWith('# ') && i === 0) {
         continue;
       }
       
-      // Check for section headers
-      if (line.startsWith('## Goal')) {
-        currentSection = 'goal';
+      // Check for section headers (## Overview, ## Your Responsibilities, etc.)
+      if (lineLower.startsWith('## overview')) {
+        currentSection = 'overview';
         foundFirstSection = true;
         continue;
-      } else if (line.startsWith('## Task')) {
-        currentSection = 'tasks';
+      } else if (lineLower.includes('responsibilities') || lineLower.includes('your task') || lineLower.includes('## task')) {
+        currentSection = 'responsibilities';
         foundFirstSection = true;
         continue;
-      } else if (line.startsWith('## Hardware')) {
-        currentSection = 'hardware';
-        foundFirstSection = true;
-        continue;
-      } else if (line.startsWith('## Deliverables')) {
+      } else if (lineLower.includes('deliverables')) {
         currentSection = 'deliverables';
         foundFirstSection = true;
         continue;
-      } else if (line.startsWith('##')) {
+      } else if (lineLower.includes('evaluation') || lineLower.includes('criteria')) {
+        currentSection = 'evaluation';
+        foundFirstSection = true;
+        continue;
+      } else if (lineLower.includes('tips') || lineLower.includes('success')) {
+        currentSection = 'tips';
+        foundFirstSection = true;
+        continue;
+      } else if (lineLower.startsWith('## goal')) {
+        // Legacy format support
+        currentSection = 'overview';
+        foundFirstSection = true;
+        continue;
+      } else if (lineLower.startsWith('## hardware')) {
+        currentSection = '';  // Skip hardware section for card display
+        foundFirstSection = true;
+        continue;
+      } else if (line.startsWith('## ') || line.startsWith('---')) {
+        // Stop capturing on other sections or horizontal rules
         currentSection = '';
         foundFirstSection = true;
         continue;
@@ -160,29 +178,41 @@ export const ModuleCard = ({
         description += line + '\n';
       }
       
-      // Capture section content
-      if (currentSection === 'goal' && line.trim()) {
-        goal += line + '\n';
-      } else if (currentSection === 'tasks' && line.trim()) {
-        tasks += line + '\n';
-      } else if (currentSection === 'hardware' && line.trim()) {
-        hardware += line + '\n';
-      } else if (currentSection === 'deliverables' && line.trim()) {
+      // Capture section content (first few lines only for card display)
+      const sectionLines = {
+        overview: overview.split('\n').filter(l => l.trim()).length,
+        responsibilities: responsibilities.split('\n').filter(l => l.trim()).length,
+        deliverables: deliverables.split('\n').filter(l => l.trim()).length,
+        evaluation: evaluation.split('\n').filter(l => l.trim()).length,
+        tips: tips.split('\n').filter(l => l.trim()).length,
+      };
+
+      if (currentSection === 'overview' && sectionLines.overview < 6) {
+        overview += line + '\n';
+      } else if (currentSection === 'responsibilities' && sectionLines.responsibilities < 8) {
+        responsibilities += line + '\n';
+      } else if (currentSection === 'deliverables' && sectionLines.deliverables < 6) {
         deliverables += line + '\n';
+      } else if (currentSection === 'evaluation' && sectionLines.evaluation < 6) {
+        evaluation += line + '\n';
+      } else if (currentSection === 'tips' && sectionLines.tips < 4) {
+        tips += line + '\n';
       }
     }
     
     return { 
-      goal: goal.trim(), 
-      tasks: tasks.trim(),
-      hardware: hardware.trim(),
+      overview: overview.trim(), 
+      responsibilities: responsibilities.trim(),
       deliverables: deliverables.trim(),
+      evaluation: evaluation.trim(),
+      tips: tips.trim(),
       description: description.trim()
     };
   };
 
   const moduleInfo = parseModuleInfo();
   const canUnsubscribe = isMySubscription && subscription?.status === 'subscribed';
+  const canUnsubscribeRejected = isMySubscription && subscription?.status === 'rejected';
   const canSubmit = isMySubscription && subscription?.status === 'subscribed';
   const canRetry = isMySubscription && subscription?.status === 'rejected';
 
@@ -212,14 +242,14 @@ export const ModuleCard = ({
         </CardHeader>
 
         <CardContent className="space-y-3 pb-3">
-          {/* Goal Section */}
-          {moduleInfo.goal && (
+          {/* Overview Section */}
+          {moduleInfo.overview && (
             <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
               <h4 className="text-xs font-semibold text-blue-900 dark:text-blue-100 uppercase tracking-wide mb-1.5">
-                Goal
+                Overview
               </h4>
-              <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed line-clamp-2">
-                {moduleInfo.goal}
+              <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed line-clamp-3">
+                {moduleInfo.overview.replace(/```[\s\S]*?```/g, '').replace(/[#*`\-|]/g, '').trim()}
               </p>
             </div>
           )}
@@ -276,20 +306,28 @@ export const ModuleCard = ({
 
           <ScrollArea className="max-h-[50vh] pr-4">
             <div className="space-y-4">
-              {/* Module Description */}
-              {moduleInfo.description && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Description</h3>
-                  <div className="bg-muted/50 rounded-lg p-4">
-                    <p className="text-muted-foreground leading-relaxed">
-                      {moduleInfo.description}
-                    </p>
-                  </div>
+              {/* Full Module Documentation with Markdown Rendering */}
+              {module.description_markdown && (
+                <div className="prose prose-sm dark:prose-invert max-w-none
+                  prose-headings:font-bold prose-headings:text-foreground
+                  prose-h1:text-2xl prose-h1:mb-4 prose-h1:border-b prose-h1:pb-2
+                  prose-h2:text-xl prose-h2:mt-6 prose-h2:mb-3
+                  prose-h3:text-lg prose-h3:mt-4 prose-h3:mb-2
+                  prose-p:text-muted-foreground prose-p:leading-relaxed
+                  prose-li:text-muted-foreground
+                  prose-strong:text-foreground
+                  prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-xs
+                  prose-pre:bg-muted prose-pre:border prose-pre:border-border prose-pre:text-xs prose-pre:overflow-x-auto
+                  prose-table:border-collapse prose-table:w-full prose-table:text-sm
+                  prose-th:border prose-th:border-border prose-th:bg-muted prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-xs
+                  prose-td:border prose-td:border-border prose-td:px-3 prose-td:py-2 prose-td:text-xs
+                  prose-hr:border-border">
+                  <ReactMarkdown>{module.description_markdown}</ReactMarkdown>
                 </div>
               )}
 
-              {/* Subscription Info */}
-              {subscription && (
+              {/* Subscription Info (if no markdown or as supplementary) */}
+              {subscription && !module.description_markdown && (
                 <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={subscription.user_avatar} />
@@ -322,101 +360,74 @@ export const ModuleCard = ({
                   </p>
                 </div>
               )}
-
-              {/* Goal */}
-              {moduleInfo.goal && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-                    <span className="text-blue-600">Goal</span>
-                  </h3>
-                  <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                    <p className="text-blue-900 dark:text-blue-100 leading-relaxed">
-                      {moduleInfo.goal}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <Separator />
-
-              {/* Hardware */}
-              {moduleInfo.hardware && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Requirements</h3>
-                  <div className="prose prose-sm dark:prose-invert max-w-none bg-muted/50 rounded-lg p-4">
-                    <ReactMarkdown>{moduleInfo.hardware}</ReactMarkdown>
-                  </div>
-                </div>
-              )}
-
-              {/* Tasks */}
-              {moduleInfo.tasks && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Tasks</h3>
-                  <div className="prose prose-sm dark:prose-invert max-w-none bg-muted/50 rounded-lg p-4">
-                    <ReactMarkdown>{moduleInfo.tasks}</ReactMarkdown>
-                  </div>
-                </div>
-              )}
-
-              {/* Deliverables */}
-              {moduleInfo.deliverables && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Deliverables</h3>
-                  <div className="prose prose-sm dark:prose-invert max-w-none bg-muted/50 rounded-lg p-4">
-                    <ReactMarkdown>{moduleInfo.deliverables}</ReactMarkdown>
-                  </div>
-                </div>
-              )}
             </div>
           </ScrollArea>
 
           <DialogFooter className="flex gap-2 sm:gap-2">
-            {isAvailable && onSubscribe && (
-              <Button
-                onClick={() => handleAction(() => onSubscribe(module.id))}
-                disabled={isLoading}
-                className="flex-1"
-              >
-                Subscribe to Module
-              </Button>
-            )}
-
-            {canUnsubscribe && onUnsubscribe && (
-              <Button
-                variant="outline"
-                onClick={() => handleAction(() => onUnsubscribe(module.id))}
-                disabled={isLoading}
-              >
-                Unsubscribe
-              </Button>
-            )}
-
-            {canSubmit && onSubmit && (
-              <Button
-                onClick={() => handleAction(() => onSubmit(module.id))}
-                disabled={isLoading}
-                className="flex-1"
-              >
-                Submit Module
-              </Button>
-            )}
-
-            {canRetry && onSubmit && (
-              <Button
-                onClick={() => handleAction(() => onSubmit(module.id))}
-                disabled={isLoading}
-                className="flex-1"
-              >
-                Retry Submission
-              </Button>
-            )}
-
-            {!isMySubscription && !isAvailable && (
+            {isVisitor ? (
               <div className="flex-1 text-center py-2 text-sm text-muted-foreground">
                 <Lock className="w-4 h-4 inline mr-1" />
-                Module claimed by {subscription?.user_name}
+                Visitors can only view modules
               </div>
+            ) : (
+              <>
+                {isAvailable && onSubscribe && (
+                  <Button
+                    onClick={() => handleAction(() => onSubscribe(module.id))}
+                    disabled={isLoading}
+                    className="flex-1"
+                  >
+                    Subscribe to Module
+                  </Button>
+                )}
+
+                {canUnsubscribe && onUnsubscribe && (
+                  <Button
+                    variant="outline"
+                    onClick={() => handleAction(() => onUnsubscribe(module.id))}
+                    disabled={isLoading}
+                  >
+                    Unsubscribe
+                  </Button>
+                )}
+
+                {canSubmit && onSubmit && (
+                  <Button
+                    onClick={() => handleAction(() => onSubmit(module.id))}
+                    disabled={isLoading}
+                    className="flex-1"
+                  >
+                    Submit Module
+                  </Button>
+                )}
+
+                {canRetry && onSubmit && (
+                  <Button
+                    onClick={() => handleAction(() => onSubmit(module.id))}
+                    disabled={isLoading}
+                    className="flex-1"
+                  >
+                    Retry Submission
+                  </Button>
+                )}
+
+                {canUnsubscribeRejected && onUnsubscribe && (
+                  <Button
+                    variant="destructive"
+                    onClick={() => handleAction(() => onUnsubscribe(module.id))}
+                    disabled={isLoading}
+                  >
+                    Give Up Module
+                  </Button>
+                )}
+
+                {!isMySubscription && !isAvailable && (
+                  <div className="flex-1 text-center py-2 text-sm text-muted-foreground">
+                    <Lock className="w-4 h-4 inline mr-1" />
+                    Module claimed by {subscription?.user_name}
+                  </div>
+                )}
+              </>
             )}
           </DialogFooter>
         </DialogContent>

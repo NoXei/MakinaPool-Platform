@@ -3,7 +3,7 @@
     "id": "1c408cca-acf3-427d-959c-8c8511a31cd5",
     "title": "Smart Light System",
     "description": "A team-based smart home automation project evolving from motion-activated light to AI-powered ecosystem",
-    "subject_markdown": "# Smart Light System\n\n## Team Project Overview\n\nBuild a smart home automation system that evolves from a simple motion-activated light into an AI-powered ecosystem. This project requires 6 team members, each responsible for one module.\n\n## Modules\n\n1. **The Switch** - Basic automation with proximity detection\n2. **The Controller** - IoT connectivity and remote control\n3. **The Alert** - Smart ecosystem with cloud integration\n4. **The Brain** - Predictive AI using machine learning\n5. **3D Design & Fabrication** - Custom enclosures and mounts\n6. **Content Creation** - Documentation and showcase\n\n## Integration Goal\n\nAll modules must work together seamlessly to create a complete smart home system that can be demonstrated live during evaluation.",
+    "subject_markdown_file": "subjects/smart-light/00-overview.md",
     "modules": [
       {
         "title": "The Switch (Basic Automation)",
@@ -41,7 +41,7 @@
     "id": "f509910a-a34c-43d5-890e-5874a700491c",
     "title": "AI Security Sentry",
     "description": "A team-based surveillance system evolving from time-lapse camera to intelligent computer vision security guard",
-    "subject_markdown": "# AI Security Sentry\n\n## Team Project Overview\n\nDevelop a surveillance system that evolves from a simple time-lapse camera into an intelligent computer vision security guard. This project requires 6 team members working collaboratively.\n\n## Modules\n\n1. **The Eye** - Time-lapse photography system\n2. **The Reflex** - Motion detection and storage management\n3. **The Broadcaster** - Live streaming and web interface\n4. **The Brain** - Object detection and classification\n5. **3D Design & Fabrication** - Camera mounts and enclosures\n6. **Content Creation** - Documentation and demonstration\n\n## Integration Goal\n\nCreate a complete security system with intelligent object detection that can be demonstrated with live video feed during evaluation.",
+    "subject_markdown_file": "subjects/ai-security-sentry/00-overview.md",
     "modules": [
       {
         "title": "The Eye (Time-Lapse)",
@@ -79,7 +79,7 @@
     "id": "4cf30172-5257-43f8-9383-b40d48957f78",
     "title": "Environment Monitoring Station",
     "description": "A team-based science station measuring air quality with cloud logging and AI-powered health advice",
-    "subject_markdown": "# Environment Monitoring Station\n\n## Team Project Overview\n\nBuild a science station that measures air quality, logs data to the cloud, and uses AI to provide health advice. Requires 6 team members working together.\n\n## Modules\n\n1. **The Sensor** - Local environmental readings\n2. **The Logger** - Cloud analytics and data storage\n3. **The Analyst** - Anomaly detection algorithms\n4. **The Consultant** - Chatbot interface with NLP\n5. **3D Design & Fabrication** - Sensor housing and enclosures\n6. **Content Creation** - Documentation and showcase\n\n## Integration Goal\n\nCreate an intelligent environmental monitoring system with AI consultation capabilities, demonstrable with live sensor data during evaluation.",
+    "subject_markdown_file": "subjects/environment-monitoring/00-overview.md",
     "modules": [
       {
         "title": "The Sensor (Local Reading)",
@@ -117,7 +117,7 @@
     "id": "6b8605d4-0d12-4de1-85db-4ad7747e2725",
     "title": "Smart Rover Assistant",
     "description": "A team-based mobile robot with autonomous movement, remote control, and AI vision capabilities",
-    "subject_markdown": "# Smart Rover Assistant\n\n## Team Project Overview\n\nDevelop a mobile robot capable of autonomous movement, remote control, and AI vision. This comprehensive robotics project requires 6 team members.\n\n## Modules\n\n1. **The Navigator** - Obstacle avoidance system\n2. **The Connector** - Wireless control interface\n3. **The Dashboard** - Real-time telemetry display\n4. **The Thinker** - Vision AI or voice control\n5. **3D Design & Fabrication** - Custom chassis and mounts\n6. **Content Creation** - Documentation and demo video\n\n## Integration Goal\n\nBuild a fully functional autonomous robot that can navigate, be controlled remotely, and demonstrate AI capabilities during live evaluation.",
+    "subject_markdown_file": "subjects/smart-rover/00-overview.md",
     "modules": [
       {
         "title": "The Navigator (Obstacle Avoidance)",
@@ -155,7 +155,7 @@
     "id": "05c543ed-10e3-4dde-af01-762100d8acf9",
     "title": "The Pathfinder (Line Follower)",
     "description": "A team-based classic robotics challenge: autonomous vehicle following a path using IR sensors",
-    "subject_markdown": "# The Pathfinder (Line Follower)\n\n## Team Project Overview\n\nBuild a classic line-following robot with advanced control algorithms and recovery mechanisms. Requires 6 team members collaborating.\n\n## Modules\n\n1. **The Eye Exam** - Sensor calibration\n2. **The Wobbly Walk** - Bang-bang control\n3. **The Racer** - PWM speed optimization\n4. **The Smart Recovery** - State machine and gap handling\n5. **3D Design & Fabrication** - Custom chassis and sensor mounts\n6. **Content Creation** - Documentation and race video\n\n## Integration Goal\n\nCreate a robust line-following robot that can complete complex tracks with gaps, demonstrable with live racing during evaluation.",
+    "subject_markdown_file": "subjects/line-follower/00-overview.md",
     "modules": [
       {
         "title": "The Eye Exam (Calibration)",
@@ -193,7 +193,7 @@
     "id": "b94da125-528a-47d1-a3e7-1c301da79cdd",
     "title": "The Smart Gatekeeper",
     "description": "A team-based access control system using RFID cards and multi-factor authentication",
-    "subject_markdown": "# The Smart Gatekeeper\n\n## Team Project Overview\n\nDevelop an access control system using RFID, cloud logging, and power-saving features. Requires 6 team members.\n\n## Modules\n\n1. **The Identity Checker** - RFID reading system\n2. **The Bouncer** - Database and access logic\n3. **The Cloud Logger** - Remote monitoring and attendance\n4. **The Wake-on-Sound** - Power-saving sleep mode\n5. **3D Design & Fabrication** - RFID reader enclosure and mounting\n6. **Content Creation** - Documentation and security demo\n\n## Integration Goal\n\nCreate a complete access control system with cloud logging and power management, demonstrable with live card scanning during evaluation.",
+    "subject_markdown_file": "subjects/smart-gatekeeper/00-overview.md",
     "modules": [
       {
         "title": "The Identity Checker",
@@ -231,7 +231,7 @@
     "id": "0de6cdb2-33fd-4a75-9274-92a262574315",
     "title": "The Steady Hand (Gyro Stabilizer)",
     "description": "A team-based physics project creating a gimbal effect to keep a platform level using gyroscope sensors",
-    "subject_markdown": "# The Steady Hand (Gyro Stabilizer)\n\n## Team Project Overview\n\nBuild a gyroscope-based stabilization platform with PID control. Requires 6 team members working on different aspects.\n\n## Modules\n\n1. **The Data Streamer** - Gyroscope sensor integration\n2. **The Puppet** - Servo control mapping\n3. **The Stabilizer** - Platform assembly and inverted logic\n4. **The PID Controller** - Advanced control algorithms\n5. **3D Design & Fabrication** - Custom gimbal frame and mounts\n6. **Content Creation** - Documentation and stabilization demo\n\n## Integration Goal\n\nCreate a professional-grade stabilization platform with smooth PID control, demonstrable with live weight testing during evaluation.",
+    "subject_markdown_file": "subjects/gyro-stabilizer/00-overview.md",
     "modules": [
       {
         "title": "The Data Streamer",

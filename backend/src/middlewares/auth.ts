@@ -84,3 +84,4 @@ export const requireRole = (roles: string[]) => {
 
 export const requireMaster = requireRole(['master', 'admin']);
 export const requireAdmin = requireRole(['admin']);
+export const requireNonVisitor = requireRole(['user', 'master', 'admin']);

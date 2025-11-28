@@ -36,7 +36,7 @@ fi
 echo -e "${GREEN}Step 1: Create a 42 API Application${NC}"
 echo -e "  1. Go to: ${BLUE}https://profile.intra.42.fr/oauth/applications/new${NC}"
 echo -e "  2. Fill in:"
-echo -e "     - Name: Makina-Master Integration Platform (or any name)"
+echo -e "     - Name: Makina-Masters Integration Platform (or any name)"
 echo -e "     - Redirect URI: ${BLUE}http://localhost:3001/api/auth/callback${NC}"
 echo -e "     - Scopes: public (default)"
 echo -e "  3. Click Submit"

@@ -1,11 +1,9 @@
 -- Seed data for production
 -- Insert only admin user
 
--- Admin user (local:admin / admin123)
--- Password hash for 'admin123': $2b$10$djV0H8.rog50.nxX7WUB3uSDcqd8E0OGSjRS2NX51nPqx25/2WoFS
 INSERT INTO users (id, login42, display_name, email, avatar_url, role, stars) 
-VALUES ('00000000-0000-0000-0000-000000000001', 'local:admin', 'Admin User', '$2b$10$djV0H8.rog50.nxX7WUB3uSDcqd8E0OGSjRS2NX51nPqx25/2WoFS', NULL, 'admin', 0)
-ON CONFLICT (login42) DO UPDATE SET id = '00000000-0000-0000-0000-000000000001', email = '$2b$10$djV0H8.rog50.nxX7WUB3uSDcqd8E0OGSjRS2NX51nPqx25/2WoFS';
+VALUES ('a21ef9b8-8237-4f56-9669-a26681d2390a', 'local:admin', 'Admin User', '$2b$10$NZy4DSMZyjl6vv6QndtbUOBYZS0onJ2qqb3I/al0xMC9n2lDYxrjC', NULL, 'admin', 0)
+ON CONFLICT (login42) DO UPDATE SET email = '$2b$10$NZy4DSMZyjl6vv6QndtbUOBYZS0onJ2qqb3I/al0xMC9n2lDYxrjC';
 
 -- Example whitelist entry (replace with actual 42 logins)
 INSERT INTO whitelist (login42) VALUES ('your_42_login')

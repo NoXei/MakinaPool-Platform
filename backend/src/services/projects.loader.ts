@@ -2,12 +2,35 @@ import pool from '../config/database';
 import fs from 'fs';
 import path from 'path';
 
+interface ModuleDefinition {
+  title: string;
+  description_file_path: string;
+  display_order: number;
+}
+
 interface ProjectDefinition {
   id: string;
   title: string;
   description: string;
-  subject_markdown: string;
-  star_reward: number;
+  subject_markdown_file?: string;  // Path to overview markdown file
+  subject_markdown?: string;       // Legacy inline markdown
+  star_reward?: number;
+  modules?: ModuleDefinition[];
+}
+
+/**
+ * Read markdown content from a file path
+ */
+function readMarkdownFile(relativePath: string): string {
+  const dataDir = path.join(__dirname, '../../src/data');
+  const filePath = path.join(dataDir, relativePath);
+  
+  if (fs.existsSync(filePath)) {
+    return fs.readFileSync(filePath, 'utf-8');
+  }
+  
+  console.warn(`⚠️  Markdown file not found: ${filePath}`);
+  return '';
 }
 
 /**
@@ -32,6 +55,13 @@ export async function loadProjectDefinitions(): Promise<void> {
     console.log(`📦 Loading ${projects.length} project definition(s)...`);
 
     for (const project of projects) {
+      // Read subject_markdown from file if subject_markdown_file is specified
+      let subjectMarkdown = project.subject_markdown || '';
+      if (project.subject_markdown_file) {
+        subjectMarkdown = readMarkdownFile(project.subject_markdown_file);
+        console.log(`  📄 Loaded overview from: ${project.subject_markdown_file}`);
+      }
+      
       // Use INSERT ... ON CONFLICT to make this idempotent
       // This will insert if not exists, or update if exists (preserving created_at)
       await pool.query(
@@ -44,7 +74,7 @@ export async function loadProjectDefinitions(): Promise<void> {
            subject_markdown = EXCLUDED.subject_markdown,
            star_reward = EXCLUDED.star_reward,
            updated_at = CURRENT_TIMESTAMP`,
-        [project.id, project.title, project.description, project.subject_markdown, project.star_reward]
+        [project.id, project.title, project.description, subjectMarkdown, project.star_reward || 0]
       );
       
       console.log(`  ✓ Loaded project: ${project.title}`);

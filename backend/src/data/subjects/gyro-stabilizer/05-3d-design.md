@@ -1,45 +1,40 @@
-# Module 5: 3D Design & Fabrication
-
 ## Overview
-Design and 3D print custom gimbal frame and mounts for the gyro stabilizer.
 
-## Required Components
-Design and print at least TWO of:
+This module designs and fabricates a professional 3D-printed gimbal assembly that transforms the prototype into a polished product with proper mechanical structure, balanced weight distribution, and clean aesthetics for multi-axis stabilization.
 
-### Gimbal Frame
-- 2-axis gimbal structure
-- Servo mounting points with precise alignment
-- Bearing or pivot points
-- Platform mounting surface
-- Balanced weight distribution
+## Requirements
 
-### Gyroscope Mount
-- Secure housing for MPU6050/L3G4200D
-- Precise alignment with platform center
-- Vibration dampening
-- Cable management
+Design and fabricate a professional 3D-printed gimbal assembly that transforms the prototype into a polished product with proper mechanical structure, balanced weight distribution, and clean aesthetics, housing all electronics and providing smooth multi-axis stabilization.
 
-### Stabilized Platform
-- Flat, lightweight platform
-- Attachment points for payload
-- Servo horn integration
-- Balanced design
-
-## Design Requirements
-- Use CAD software of your choice
-- Minimize weight while maintaining rigidity
-- Account for servo movement range
-- Print with PLA or PETG
-- Test fit and iterate
+---
 
 ## Deliverables
-- CAD files (.step, .f3d)
-- STL files and G-code
-- Photos of printed gimbal assembled
-- Design documentation
-- Weight and balance calculations
 
-## Integration
-- Must accommodate Arduino and gyroscope
-- Allow full servo range of motion
-- Professional appearance for showcase
+- CAD models for gimbal frame, servo mounts, and stabilized platform
+- Printed components with appropriate tolerances and fit
+- Assembly documentation with step-by-step instructions
+- Design specifications including dimensions and material choices
+
+---
+
+## Integration Notes
+
+### Must Accommodate
+- **← Module 1** provides the sensor specifications you're housing
+- Gyroscope/accelerometer sensor from Module 1
+- **← Modules 2-4** provide the servo and control systems you're integrating
+- Servo assembly and wiring from Modules 2-4
+- Arduino controller and power systems
+- PID control electronics
+
+### For Module 6 (Content)
+- **→ Module 6** needs your professional photos and assembly shots
+- Professional appearance for demonstration
+- Clean cable management and mounting
+- Stable platform for video recording
+
+---
+
+## Room for Creativity
+
+Explore innovative gimbal designs that go beyond basic functionality. Consider aesthetic enhancements, modular components, custom mounting features, or integrated design elements that improve performance, usability, or visual appeal of your stabilization system.
