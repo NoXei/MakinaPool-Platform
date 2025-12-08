@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ai-security-sentry/00-overview.md",
+                "file": "smart-gatekeeper/00-overview.md",
                 "mode": "source",
                 "source": false
               },
@@ -183,8 +183,16 @@
       "bases:Create new base": false
     }
   },
-  "active": "7d4f0a93977ac311",
+  "active": "1d36c914c284327e",
   "lastOpenFiles": [
+    "smart-gatekeeper/06-content.md",
+    "smart-gatekeeper/05-3d-design.md",
+    "smart-gatekeeper/04-wake-on-sound.md",
+    "smart-gatekeeper/03-cloud-logger.md",
+    "smart-gatekeeper/02-bouncer.md",
+    "smart-gatekeeper/01-identity.md",
+    "smart-gatekeeper/00-overview.md",
+    "ai-security-sentry/00-overview.md",
     "module_template",
     "Project_overview_template.md",
     "Project_overview_template",
@@ -195,7 +203,6 @@
     "smart-rover/01-navigator.md",
     "smart-light/00-overview.md",
     "line-follower/00-overview.md",
-    "environment-monitoring/00-overview.md",
-    "ai-security-sentry/00-overview.md"
+    "environment-monitoring/00-overview.md"
   ]
 }

@@ -92,7 +92,7 @@ const AdminDashboard = () => {
                 title="Validated"
                 value={stats?.validatedSubmissions?.toString() || "0"}
                 icon={CheckCircle}
-                trend={stats?.totalSubmissions ? `${Math.round((stats.validatedSubmissions / stats.totalSubmissions) * 100)}% approval rate` : "N/A"}
+                trend={stats?.totalSubmissions && stats.totalSubmissions > 0 ? `${Math.round((stats.validatedSubmissions / stats.totalSubmissions) * 100)}% approval rate` : "N/A"}
               />
             </div>
 
@@ -185,6 +185,10 @@ const AdminDashboard = () => {
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Total Submissions</span>
                   <span className="font-semibold">{stats?.totalSubmissions || 0}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Currently Subscribed</span>
+                  <span className="font-semibold">{stats?.currentlySubscribed || 0}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Pending Reviews</span>

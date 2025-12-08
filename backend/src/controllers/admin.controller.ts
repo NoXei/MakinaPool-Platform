@@ -115,17 +115,18 @@ export class AdminController {
     try {
       const totalUsers = await pool.query("SELECT COUNT(*) as count FROM users WHERE role != 'admin'");
       const totalProjects = await pool.query('SELECT COUNT(*) as count FROM projects');
-      const totalSubmissions = await pool.query('SELECT COUNT(*) as count FROM module_subscriptions');
+      const totalSubmissions = await pool.query('SELECT COUNT(*) as count FROM project_submissions');
+      const currentlySubscribed = await pool.query('SELECT COUNT(*) as count FROM module_subscriptions');
       const pendingSubmissions = await pool.query(
         "SELECT COUNT(*) as count FROM project_submissions WHERE status = 'pending_validation'"
       );
       const validatedSubmissions = await pool.query(
-        "SELECT COUNT(*) as count FROM module_subscriptions WHERE status = 'validated'"
+        "SELECT COUNT(*) as count FROM project_submissions WHERE status = 'validated'"
       );
 
       // Recent submissions (last 7 days)
       const recentSubmissions = await pool.query(
-        `SELECT COUNT(*) as count FROM module_subscriptions 
+        `SELECT COUNT(*) as count FROM project_submissions 
          WHERE submitted_at >= NOW() - INTERVAL '7 days'`
       );
 
@@ -142,6 +143,7 @@ export class AdminController {
           totalUsers: parseInt(totalUsers.rows[0].count),
           totalProjects: parseInt(totalProjects.rows[0].count),
           totalSubmissions: parseInt(totalSubmissions.rows[0].count),
+          currentlySubscribed: parseInt(currentlySubscribed.rows[0].count),
           pendingSubmissions: parseInt(pendingSubmissions.rows[0].count),
           validatedSubmissions: parseInt(validatedSubmissions.rows[0].count),
           recentSubmissions: parseInt(recentSubmissions.rows[0].count),
