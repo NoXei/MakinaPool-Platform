@@ -251,6 +251,7 @@ npm run start:frontend
 - Whitelist enforces access control
 - Role-based authorization on all routes
 - SQL injection protected (parameterized queries)
+- **Security Audit**: See [SECURITY_AUDIT_CVE-2025-55182.md](SECURITY_AUDIT_CVE-2025-55182.md) for React vulnerability assessment
 
 ## 🆘 Troubleshooting
 
